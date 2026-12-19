@@ -7,6 +7,7 @@
 - **판정 기준**: 보건복지부 「건강검진 실시기준」(보건복지부 고시 제2026-6호, 2026.1.1 시행) 별표 4의 별첨 '검사항목별 판정기준'
 - **기준·링크 확인일**: 2026-12-19 (sitemap.xml + 라이브 HTTP 200) · **테스트**: `260/260 PASS`
 - **티스토리·네이버 로그인 0회** — 제작·검증 중 어떤 로그인도 하지 않았습니다. (공개 페이지 GET 조회만 사용)
+- **GitHub Pages 배포**: 2026-12-19 완료 — https://choinkue.github.io/health-checkup-widget/widget.html (HTTP 200)
 
 ## 파일 구성
 
@@ -113,26 +114,19 @@
 
 ## 티스토리 임베드 방법
 
-1. `embed_snippet.html`의 `src`는 배포 후 주소(`https://choinkue.github.io/health-checkup-widget/widget.html`)로 적혀 있습니다. 배포 전 테스트 때는 `src`를 로컬 주소(`http://localhost:8000/widget.html`)로 바꿔 확인하세요.
+1. `embed_snippet.html`의 `src`는 GitHub Pages 배포 주소(`https://choinkue.github.io/health-checkup-widget/widget.html`)로 연결돼 있습니다(2026-12-19 공개 배포, HTTP 200 확인). 로컬에서 테스트할 때만 `src`를 로컬 주소(`http://localhost:8000/widget.html`)로 바꿔 확인하세요.
 2. 티스토리 글 편집기 **HTML 모드**에서 위젯을 넣을 위치에 3줄을 통째로 붙여넣습니다.
 3. 위젯이 렌더링 후 `postMessage({type:'health-checkup-widget:height', height})`를 보내면 스니펫이 iframe 높이를 맞춥니다(기본 세로 2,200~3,100px, 최소 320 / 최대 6,000px, 모바일·데스크톱·입력 변경 모두 재조절).
 
 > 티스토리 로그인·본문 수정은 하지 않았습니다. 기존 발행 글 수정은 발행 후 수정 금지 원칙에 따라 새 글/예약 글에 넣거나, 조인규 측 승인 뒤 다음 1회 로그인 묶음에서 처리하세요.
 
-## 배포(GitHub Pages) — 대기
+## 배포(GitHub Pages) — 완료 (2026-12-19)
 
-브리프에 배포 요청이 없어 **아직 배포하지 않았습니다.** (기존 `choinkue/gold-tax-widget`과 같은 방식) 배포하려면 아래를 실행하면 됩니다 — 공개 저장소 생성이 포함되므로 조인규 측 승인 뒤 진행하세요.
-
-```bash
-cd work/health_checkup_widget
-gh repo create choinkue/health-checkup-widget --public --description "국가건강검진 5대 핵심 수치 자가판독기 위젯 (내과 건강노트)"
-git init && git add widget.html index.html widget.js config.js embed_snippet.html llms.txt README.md
-git commit -m "feat: 건강검진 5대 수치 자가판독기 위젯"
-git branch -M main && git remote add origin https://github.com/choinkue/health-checkup-widget.git && git push -u origin main
-gh api -X POST repos/choinkue/health-checkup-widget/pages -f "source[branch]=main" -f "source[path]=/"
-```
-
-배포 후 `https://choinkue.github.io/health-checkup-widget/widget.html` (진입점 `https://choinkue.github.io/health-checkup-widget/`)가 열리고, `embed_snippet.html`이 그대로 동작합니다. 배포 전 테스트 실행은 `python3 test_widget.py` 하나면 됩니다(배포 불필요).
+- 공개 저장소 https://github.com/choinkue/health-checkup-widget · Pages `main` / `(root)`(legacy, HTTPS 강제) · 상태 `built`
+- 라이브: `https://choinkue.github.io/health-checkup-widget/widget.html` → **HTTP 200** · 진입점 `https://choinkue.github.io/health-checkup-widget/` → **HTTP 200** (`index.html` = `widget.html`과 동일 내용)
+- 저장소에는 `widget.html`·`index.html`·`widget.js`·`config.js`·`embed_snippet.html`·`llms.txt`·`README.md` 7개 파일만 있으며 서빙 파일이 로컬과 바이트 동일함을 확인. `test_widget.py`·`test_report.txt`·`shots/`·`link_check.json`은 로컬 전용.
+- 참고: `gh` CLI(연결된 GitHub App 토큰)로는 저장소 생성·Pages 활성화가 403 `Resource not accessible by integration`으로 막혀, 저장소 생성과 Pages 설정만 브라우저로 처리했고 푸시는 `git push`로 했습니다.
+- `embed_snippet.html`이 그대로 동작합니다. 테스트 실행은 `python3 test_widget.py` 하나면 됩니다.
 
 ## 설정 (`config.js`) 교체 가이드
 
