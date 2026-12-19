@@ -1,0 +1,60 @@
+# 국가건강검진 5대 핵심 수치 자가판독기 (health-checkup-widget)
+
+> 내과 건강노트(https://health-liver.tistory.com) 본문에 임베드하는 인터랙티브 계산기 위젯.
+> 혈색소 · 공복혈당 · LDL 콜레스테롤 · 간수치(AST/ALT) · 사구체여과율(eGFR)을 입력하면
+> 국가건강검진 판정 기준(정상A · 정상B(경계) · 질환의심)으로 즉시 판정하고,
+> 결과에 맞는 내과 건강노트 공개 글을 연결합니다. 외부 API 없이 브라우저에서 바로 계산합니다.
+
+- 운영: 내과 건강노트 (https://health-liver.tistory.com)
+- 위젯 파일: widget.html · index.html · widget.js · config.js · embed_snippet.html · llms.txt
+- 배포 경로(GitHub Pages): https://choinkue.github.io/health-checkup-widget/widget.html
+- 기준 확인일: 2026-12-19 · 설정 버전: 2026-12-19
+- 면책: 국가건강검진 일반 기준 참고용이며 최종 진단은 의사 상담이 필요합니다.
+
+## 판정 기준
+
+출처: 보건복지부 「건강검진 실시기준」(보건복지부 고시 제2026-6호, 2026.1.1 시행) 별표 4의 별첨 '검사항목별 판정기준' — 2026-12-19 확인.
+혈액검사 기준 수치는 검진기관별로 다를 수 있습니다.
+
+| 목표질환 | 검사항목 | 단위 | 정상A | 정상B(경계) | 질환의심 |
+| --- | --- | --- | --- | --- | --- |
+| 빈혈 | 혈색소(남) | g/dL | 13.0~16.5 | 12.0~12.9 | 12.0 미만 |
+| 빈혈 | 혈색소(여) | g/dL | 12.0~15.5 | 10.0~11.9 | 10.0 미만 |
+| 당뇨병 | 공복혈당 | mg/dL | 100 미만 | 100~125 | 126 이상 |
+| 이상지질혈증 | LDL 콜레스테롤 | mg/dL | 130 미만 | 130~159 | 160 이상 |
+| 간장질환 | AST(SGOT) | U/L | 40 이하 | 41~50 | 51 이상 |
+| 간장질환 | ALT(SGPT) | U/L | 35 이하 | 36~45 | 46 이상 |
+| 신장질환 | 사구체여과율(eGFR) | mL/min/1.73㎡ | 60 이상 | (없음) | 60 미만 |
+
+보충 규칙
+- LDL 콜레스테롤: 당뇨병이 동반되면 100 미만을 기준으로 볼 수 있습니다(의사 판단 시 수정). 2026년부터 이상지질혈증 '질환의심'(LDL 160 이상)은 확진검사 진찰료 1회 면제 대상이며 기한은 검진 다음 해 3월 31일입니다.
+- 간수치: AST·ALT 중 더 높은(나쁜) 판정을 따릅니다. 경계라도 음주·지방간·약 복용 등 원인 확인이 필요합니다.
+- 혈색소: 정상A 참고 상한(남 16.5, 여 15.5)을 넘으면 위젯은 '경계·추적'으로 표시합니다. 세계보건기구(WHO) 빈혈 기준(남 13, 비임신 여 12 미만)은 국가검진 기준과 다릅니다.
+- 신장질환: 사구체여과율 60 미만은 정상B 없이 바로 질환의심이며, 크레아티닌 1.5 초과도 질환의심입니다.
+
+## 자주 묻는 질문 (인용용)
+
+- Q. 국가건강검진 혈색소 정상 범위는? A. 남성 13.0~16.5 g/dL, 여성 12.0~15.5 g/dL가 정상A입니다. 남성 12.0~12.9·여성 10.0~11.9는 정상B(경계), 남성 12.0 미만·여성 10.0 미만은 질환의심입니다. 같은 11.0 g/dL도 남성은 질환의심, 여성은 정상B(경계)입니다.
+- Q. 공복혈당 몇부터 당뇨병 의심인가요? A. 100 미만 정상A, 100~125 정상B(공복혈당장애), 126 mg/dL 이상 질환의심입니다.
+- Q. LDL 콜레스테롤 130은 괜찮나요? A. 국가검진 판정은 130~159 정상B(경계), 160 이상 질환의심입니다. 약 시작 기준은 위험군에 따라 160 또는 130으로 달라집니다.
+- Q. 간수치 정상 범위는? A. AST 40 U/L 이하, ALT 35 U/L 이하가 정상A입니다. AST 41~50·ALT 36~45는 경계, AST 51 이상·ALT 46 이상은 질환의심입니다.
+- Q. 사구체여과율 60 미만은 무슨 뜻인가요? A. 국가검진에서 질환의심이며, 3개월 이상 이어지면 만성콩팥병으로 봅니다. 크레아티닌이 정상이어도 질환의심으로 나올 수 있습니다.
+
+## 연결된 내과 건강노트 글 (2026-12-19 sitemap.xml 등재 + HTTP 200 확인)
+
+- [혈색소 11, 여성은 정상B·남성은 질환의심 — 원인 확인 3단계](https://health-liver.tistory.com/entry/hemoglobin-11-anemia-checkup)
+- ["당뇨는 아니래서 안심했더니..." 검진표 공복혈당 110 나왔을 때 5년 뒤 벌어지는 일](https://health-liver.tistory.com/entry/fasting-blood-sugar-110-prediabetes-5-years)
+- [당화혈색소 6.4, 당뇨 전단계입니다 — 6.5와 갈리는 이유와 재검 시점](https://health-liver.tistory.com/entry/hba1c-64-prediabetes-recheck)
+- [LDL 콜레스테롤 130, 약은 아직입니다 — 160과 기준이 갈리는 이유](https://health-liver.tistory.com/entry/ldl-130-statin-risk-group-2026)
+- [지방간인데 간수치 정상? FIB-4 1.3과 2.67이 위험을 가릅니다](https://health-liver.tistory.com/entry/fatty-liver-normal-alt-fib4-platelet)
+- [빌리루빈 1.8, 간수치 정상이면 먼저 볼 것](https://health-liver.tistory.com/entry/bilirubin-18-normal-liver-gilbert)
+- [사구체여과율 60 미만, 크레아티닌 정상이어도 만성콩팥병 의심](https://health-liver.tistory.com/entry/egfr-60-kidney-checkup)
+- [검진 요단백 1+ 나왔는데 콩팥병일까? 약양성과 다른 점, 재검 기준](https://health-liver.tistory.com/entry/urine-protein-positive-recheck)
+- [국가건강검진 12월 31일 마감, 미루면 생기는 불이익과 예약 팁](https://health-liver.tistory.com/entry/national-checkup-deadline-dec31-2026)
+
+## 구조
+
+- config.js: 판정 기준(criteria) · 예시 프리셋(presets) · 추천 글(articles/recommendations) · CTA
+- widget.js: 판정 함수 judgeAll(input, criteria, config) + 화면 렌더 + iframe 높이 postMessage(type: health-checkup-widget:height)
+- widget.html / index.html: 화면(마크업 + CSS 내장). config.js → widget.js 순으로 로드
+- embed_snippet.html: 티스토리 HTML 블록에 붙여넣는 3줄 iframe 코드(높이 자동 조절 스크립트 포함)
