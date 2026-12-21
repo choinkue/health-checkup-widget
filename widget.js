@@ -1,7 +1,8 @@
 /*
- * 「국가건강검진 5대 핵심 수치 자가판독기」 위젯 스크립트
+ * 「국가건강검진 수치 쉬운 판독기」 위젯 스크립트 — 4060 초심플 UI (2026-12-21 개편)
  * - 외부 API·라이브러리 의존 없음. 모든 판정은 클라이언트에서 즉시(0ms) 수행.
- * - 판정 핵심(judgeAll)은 Node/브라우저 어디서든 쓸 수 있게 UMD로 내보냅니다.
+ * - 판정 핵심(judgeAll)과 추천 글 매칭(buildRecs)은 원래 로직 그대로 유지하고
+ *   화면 안내 문구만 어려운 말을 뺀 쉬운 말로 바꿨습니다.
  * - 기준·추천 글·CTA 설정은 config.js(window.HEALTH_CHECKUP_CONFIG)에서 읽습니다.
  * - 판정 기준 출처: 보건복지부 「건강검진 실시기준」(고시 제2026-6호, 2026.1.1 시행) 별표 4의 별첨
  */
@@ -19,7 +20,6 @@
   var FALLBACK_ASOF = '보건복지부 「건강검진 실시기준」(보건복지부 고시 제2026-6호, 2026.1.1 시행) 별표 4의 별첨 · 2026-12-19 확인';
   var FALLBACK_DISCLAIMER = '국가건강검진 일반 기준 참고용이며 최종 진단은 의사 상담이 필요합니다.';
 
-  /* config.js를 못 읽었을 때 쓰는 안전한 기본값 (config.js와 같은 값 유지) */
   var FALLBACK_DEFAULTS = { gender: 'male', preset: 'male40' };
 
   var FALLBACK_PRESETS = {
@@ -67,18 +67,13 @@
 
   var FALLBACK_CTA = {
     enabled: true,
-    eyebrow: '다음 단계',
     title: '내과 건강노트에서 검진표 수치 해석 더 보기',
-    description: '혈색소·공복혈당·LDL·간수치·사구체여과율과 검진표의 다른 숫자를 공개 자료로 정리했습니다.',
-    buttonText: '내과 건강노트 글 보기',
+    description: '혈색소·공복혈당·LDL·간수치·사구체여과율과 검진표의 다른 숫자를 공개 자료로 정리했어요.',
     url: '',
-    openInNewTab: true,
-    sponsored: false,
-    sponsorNote: ''
+    openInNewTab: true
   };
 
-  var STATUS_LABEL = { normal: '정상', borderline: '경계·추적', suspect: '질환의심', none: '미입력' };
-  var STATUS_SHORT = { normal: '정상', borderline: '경계', suspect: '의심', none: '미입력' };
+  var STATUS_LABEL = { normal: '정상', borderline: '경계', suspect: '질환의심', none: '미입력' };
   var STATUS_RANK = { none: -1, normal: 0, borderline: 1, suspect: 2 };
 
   var ITEM_ORDER = ['hgb', 'glucose', 'ldl', 'liver', 'egfr'];
@@ -86,8 +81,8 @@
     hgb: '혈색소',
     glucose: '공복혈당',
     ldl: 'LDL 콜레스테롤',
-    liver: '간수치(AST/ALT)',
-    egfr: '사구체여과율(eGFR)'
+    liver: '간수치(AST·ALT)',
+    egfr: '콩팥 기능(사구체여과율)'
   };
   var ITEM_UNIT = {
     hgb: 'g/dL',
@@ -100,7 +95,6 @@
   /* ---------- 유틸 ---------- */
 
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
-
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
 
   function numOrNull(v) {
@@ -156,7 +150,6 @@
     };
   }
 
-  /* 숫자 표시: 소수 둘째 자리까지 반올림, 정수는 그대로 */
   function fmtVal(v, forceDecimal) {
     var r = Math.round(v * 100) / 100;
     var s = String(r);
@@ -165,23 +158,13 @@
   }
 
   function fmt1(v) { return (Math.round(v * 10) / 10).toString(); }
-
-  /* 혈색소처럼 소수 첫째 자리까지 보여야 하는 기준값 ('13.0') */
   function fmtDec(v) { return (Math.round(v * 10) / 10).toFixed(1); }
 
-  function esc(s) {
-    return String(s === undefined || s === null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
+  /* ---------- 판정 핵심 (원래 로직 그대로) ---------- */
 
-  /* ---------- 판정 핵심 ---------- */
-
-  /* '높을수록 나쁜' 항목의 정상 상한 — config에 normalMax가 있으면 그 값, 없으면 borderlineMin - 1 (정수 단위) */
   function maxNormal(t) { return (typeof t.normalMax === 'number') ? t.normalMax : t.borderlineMin - 1; }
 
   function classifyHigh(v, t) {
-    // 수치가 높을수록 나쁜 항목(공복혈당·LDL·AST·ALT)
     if (v >= t.suspectMin) return 'suspect';
     if (v >= t.borderlineMin) return 'borderline';
     return 'normal';
@@ -199,11 +182,6 @@
     return v < c.egfr.suspectBelow ? 'suspect' : 'normal';
   }
 
-  /**
-   * @param {Object} input    { gender, hgb, glucose, ldl, ast, alt, egfr }  (빈 값·음수는 null 처리)
-   * @param {Object} criteria config.js의 criteria (일부만 넘겨도 기본값과 합쳐짐)
-   * @param {Object} [cfg]    전체 설정(추천 글 매핑용). 없으면 기본 articles/recommendations 사용
-   */
   function judgeAll(input, criteria, cfg) {
     var C = mergeCriteria(FALLBACK_CRITERIA, criteria);
     input = input || {};
@@ -219,7 +197,6 @@
 
     var items = {};
 
-    /* 1) 혈색소 — 성별 구분 */
     (function () {
       var t = C.hgb[gender] || C.hgb.male;
       var sexTxt = gender === 'male' ? '남성' : '여성';
@@ -251,7 +228,6 @@
       };
     })();
 
-    /* 2) 공복혈당 */
     (function () {
       var t = C.glucose;
       var status = v.glucose === null ? 'none' : classifyHigh(v.glucose, t);
@@ -270,7 +246,6 @@
       };
     })();
 
-    /* 3) LDL 콜레스테롤 */
     (function () {
       var t = C.ldl;
       var status = v.ldl === null ? 'none' : classifyHigh(v.ldl, t);
@@ -289,7 +264,6 @@
       };
     })();
 
-    /* 4) 간수치 AST / ALT */
     (function () {
       var ta = C.ast, tl = C.alt;
       var astStatus = v.ast === null ? 'none' : classifyHigh(v.ast, ta);
@@ -316,7 +290,6 @@
       };
     })();
 
-    /* 5) 사구체여과율 eGFR */
     (function () {
       var t = C.egfr;
       var status = v.egfr === null ? 'none' : classifyEgfr(v.egfr, C);
@@ -333,7 +306,6 @@
       };
     })();
 
-    /* 종합 요약 */
     var counts = { normal: 0, borderline: 0, suspect: 0, none: 0 };
     for (var i = 0; i < ITEM_ORDER.length; i++) counts[items[ITEM_ORDER[i]].status]++;
     var overall = counts.suspect > 0 ? 'suspect' :
@@ -419,6 +391,50 @@
     };
   }
 
+  /* ---------- 쉬운 말 안내 ---------- */
+
+  var PLAIN_LINE = {
+    hgb: {
+      suspect: '혈색소가 많이 낮아요. 빈혈인지 확인하는 검사가 필요해요.',
+      borderlineLow: '혈색소가 조금 낮아요(경계). 식습관을 챙기고 다음 검진 때 다시 확인하세요.',
+      borderlineHigh: '혈색소가 높게 나왔어요. 결과지를 들고 진료 때 확인해 보세요.',
+      normal: '혈색소는 정상이에요.'
+    },
+    glucose: {
+      suspect: '공복혈당이 높아요(126 이상). 당화혈색소 검사와 진료를 받아보세요.',
+      borderline: '공복혈당이 조금 높아요(100~125). 6개월~1년 뒤 다시 검사해 보세요.',
+      normal: '공복혈당은 정상이에요.'
+    },
+    ldl: {
+      suspect: 'LDL(나쁜 콜레스테롤)이 높아요(160 이상). 진료를 받아보세요.',
+      borderline: 'LDL이 조금 높아요(130~159). 3개월 뒤 다시 검사해 보세요.',
+      normal: 'LDL은 정상이에요.'
+    },
+    liver: {
+      suspect: '간수치가 높아요. 원인을 찾는 검사와 진료가 필요해요.',
+      borderline: '간수치가 조금 높아요(경계). 술·지방간·약 복용을 점검하고 다시 검사하세요.',
+      normal: '간수치는 정상이에요.'
+    },
+    egfr: {
+      suspect: '콩팥 기능이 떨어져 있어요(60 미만). 진료와 추적검사가 필요해요.',
+      normal: '콩팥 기능은 정상이에요.'
+    }
+  };
+
+  var ACTION = {
+    hgb: { suspect: '병원에서 빈혈 원인 검사(철결핍·출혈)를 상담해 보세요.', borderline: '6개월~1년 뒤 혈색소를 다시 검사하세요.' },
+    glucose: { suspect: '병원에서 당화혈색소 검사와 진료를 받아보세요.', borderline: '6개월~1년 뒤 공복혈당·당화혈색소를 다시 검사하세요.' },
+    ldl: { suspect: '병원에서 심혈관 위험도를 확인하고 진료를 받아보세요.', borderline: '3개월 뒤 LDL을 다시 검사하세요.' },
+    liver: { suspect: '병원에서 간 검사와 진료를 받아보세요.', borderline: '술을 줄이고 3개월 뒤 간수치를 다시 검사하세요.' },
+    egfr: { suspect: '신장내과 진료와 추적검사를 받아보세요.', normal: '다음 검진 때 크레아티닌·요단백을 함께 확인하세요.' }
+  };
+
+  function plainLineOf(item) {
+    var map = PLAIN_LINE[item.id] || {};
+    if (item.status === 'borderline' && item.high) return map.borderlineHigh || map.borderline || '';
+    return map[item.status] || '';
+  }
+
   /* ---------- 화면 렌더링 ---------- */
 
   function setText(id, text) {
@@ -426,163 +442,119 @@
     if (el) el.textContent = text;
   }
 
-  function setBadge(el, status) {
-    if (!el) return;
-    el.className = 'hcw-badge is-' + status;
-    el.textContent = STATUS_LABEL[status] || STATUS_LABEL.none;
-  }
-
-  function fieldStatusFor(res, key) {
-    if (key === 'ast') return res.items.liver.ast.status;
-    if (key === 'alt') return res.items.liver.alt.status;
-    return res.items[key].status;
-  }
-
-  function renderFields(res) {
-    var keys = ['hgb', 'glucose', 'ldl', 'ast', 'alt', 'egfr'];
-    for (var i = 0; i < keys.length; i++) {
-      var k = keys[i];
-      var st = fieldStatusFor(res, k);
-      var wrap = document.getElementById('hcw-field-' + k);
-      if (wrap) wrap.setAttribute('data-status', st);
-      var tag = document.getElementById('hcw-tag-' + k);
-      if (tag) {
-        tag.className = 'hcw-field-tag is-' + st;
-        tag.textContent = STATUS_SHORT[st];
-      }
-    }
-  }
-
-  function renderSummary(res) {
-    var hero = document.getElementById('hcw-priority');
-    var items = res.items;
+  function paint(res, cfg) {
     var counts = res.counts;
-    var p;
+    var verdictEl = document.getElementById('hcw-verdict');
+    var lineEl = document.getElementById('hcw-line');
 
-    if (res.overall === 'suspect' || res.overall === 'borderline') {
-      p = items[res.priorityId];
-      setText('hcw-priority-label', '가장 먼저 확인할 항목');
-      setText('hcw-priority-name', p.label);
-      setText('hcw-priority-sub', p.valueText + ' · ' + STATUS_LABEL[p.status]);
-    } else if (res.overall === 'normal') {
-      setText('hcw-priority-label', '종합 판정');
-      setText('hcw-priority-name', counts.normal === 5 ? '5개 모두 정상 범위' : '입력한 ' + counts.normal + '개 모두 정상 범위');
-      setText('hcw-priority-sub', '국가건강검진 정상A 범위입니다');
+    if (counts.none === ITEM_ORDER.length) {
+      verdictEl.className = 'w-hero-value';
+      verdictEl.textContent = '숫자를 넣어 주세요';
+      lineEl.textContent = '검진표에서 혈색소·공복혈당·LDL을 찾아 넣으면 바로 알려드려요.';
+    } else if (counts.suspect > 0) {
+      verdictEl.className = 'w-hero-value';
+      verdictEl.textContent = '병원에서 확인할 항목 ' + counts.suspect + '개';
+      var p = res.items[res.priorityId];
+      lineEl.textContent = p.label + ' ' + p.valueText + ' — ' + plainLineOf(p);
+    } else if (counts.borderline > 0) {
+      verdictEl.className = 'w-hero-value';
+      verdictEl.textContent = '다시 봐야 할 항목 ' + counts.borderline + '개';
+      var b = res.items[res.priorityId];
+      lineEl.textContent = b.label + ' ' + b.valueText + ' — ' + plainLineOf(b);
     } else {
-      setText('hcw-priority-label', '종합 판정');
-      setText('hcw-priority-name', '수치를 입력해 주세요');
-      setText('hcw-priority-sub', '입력하면 바로 판정합니다');
-    }
-    if (hero) {
-      hero.className = 'hcw-stat is-hero status-' + res.overall;
-      hero.setAttribute('data-status', res.overall);
+      verdictEl.className = 'w-hero-value is-ok';
+      verdictEl.textContent = '모두 정상이에요';
+      lineEl.textContent = '넣은 항목이 모두 정상 범위예요. 다음 검진 때 다시 확인하세요.';
     }
 
-    setText('hcw-count-suspect', counts.suspect + '개');
-    setText('hcw-count-suspect-sub', listLabels(res, 'suspect'));
-    setText('hcw-count-borderline', counts.borderline + '개');
-    setText('hcw-count-borderline-sub', listLabels(res, 'borderline'));
-    setText('hcw-count-normal', counts.normal + '개');
-    setText('hcw-count-normal-sub', listLabels(res, 'normal'));
-  }
+    /* 항목 카드 — 의심 → 경계 → 정상 순서 */
+    var wrap = document.getElementById('hcw-items');
+    if (wrap) {
+      wrap.innerHTML = '';
+      var ids = ITEM_ORDER.filter(function (id) { return res.items[id].status !== 'none'; });
+      ids.sort(function (a, b) {
+        var d = STATUS_RANK[res.items[b].status] - STATUS_RANK[res.items[a].status];
+        return d !== 0 ? d : ITEM_ORDER.indexOf(a) - ITEM_ORDER.indexOf(b);
+      });
+      for (var i = 0; i < ids.length; i++) {
+        var item = res.items[ids[i]];
+        var card = document.createElement('div');
+        card.className = 'w-item is-' + item.status;
 
-  function listLabels(res, status) {
-    var names = [], i;
-    for (i = 0; i < ITEM_ORDER.length; i++) {
-      var it = res.items[ITEM_ORDER[i]];
-      if (it.status === status) names.push(it.recLabel || it.label);
-    }
-    if (!names.length) return status === 'normal' ? '없음' : '없음';
-    return names.join(' · ');
-  }
+        var head = document.createElement('div');
+        head.className = 'w-item-head';
 
-  function renderCards(res) {
-    var map = { hgb: 'hgb', glucose: 'glucose', ldl: 'ldl', liver: 'liver', egfr: 'egfr' };
-    for (var id in map) {
-      if (!has(map, id)) continue;
-      var it = res.items[id];
-      var card = document.getElementById('hcw-card-' + id);
-      if (card) {
-        card.setAttribute('data-status', it.status);
-        card.className = 'hcw-card status-' + it.status;
+        var name = document.createElement('span');
+        name.className = 'w-item-name';
+        name.textContent = item.label;
+
+        var val = document.createElement('span');
+        val.className = 'w-item-val';
+        val.textContent = item.valueText;
+
+        var pill = document.createElement('span');
+        pill.className = 'w-pill ' + item.status;
+        pill.textContent = STATUS_LABEL[item.status];
+
+        head.appendChild(name);
+        head.appendChild(val);
+        head.appendChild(pill);
+
+        card.appendChild(head);
+        if (item.status !== 'normal') {
+          var line = document.createElement('p');
+          line.className = 'w-item-line';
+          line.textContent = plainLineOf(item);
+          card.appendChild(line);
+        }
+        wrap.appendChild(card);
       }
-      setBadge(document.getElementById('hcw-badge-' + id), it.status);
-      setText('hcw-val-' + id, it.valueText);
-      setText('hcw-line-' + id, it.line);
-      setText('hcw-ref-' + id, it.ref);
+      wrap.hidden = ids.length === 0;
     }
-    setText('hcw-val-ast', res.items.liver.ast.valueText);
-    setText('hcw-val-alt', res.items.liver.alt.valueText);
-    setBadge(document.getElementById('hcw-badge-ast'), res.items.liver.ast.status);
-    setBadge(document.getElementById('hcw-badge-alt'), res.items.liver.alt.status);
-    var ra = document.getElementById('hcw-subrow-ast');
-    var rl = document.getElementById('hcw-subrow-alt');
-    if (ra) ra.setAttribute('data-status', res.items.liver.ast.status);
-    if (rl) rl.setAttribute('data-status', res.items.liver.alt.status);
+
+    /* 오늘 할 일 1가지 */
+    var msgEl = document.getElementById('hcw-msg');
+    if (msgEl) {
+      var cls = 'w-msg tip';
+      var txt;
+      if (counts.none === ITEM_ORDER.length) {
+        txt = '오늘 할 일: 검진표에서 혈색소·공복혈당·LDL 숫자를 찾아 넣어 보세요.';
+      } else if (counts.suspect > 0) {
+        cls = 'w-msg warn';
+        var sp = res.items[res.priorityId];
+        txt = '오늘 할 일: ' + (ACTION[sp.id] && ACTION[sp.id].suspect ? ACTION[sp.id].suspect : '병원 진료를 받아보세요.');
+      } else if (counts.borderline > 0) {
+        var bp = res.items[res.priorityId];
+        txt = '오늘 할 일: ' + (ACTION[bp.id] && ACTION[bp.id].borderline ? ACTION[bp.id].borderline : '다음 검진 때 다시 확인하세요.');
+      } else {
+        cls = 'w-msg ok';
+        txt = '오늘 할 일: 특별히 할 일은 없어요. 내년 검진 때 다시 확인하세요.';
+      }
+      msgEl.className = cls;
+      msgEl.textContent = txt;
+    }
+
+    renderLinks(res, cfg);
   }
 
-  function renderRecs(res, cfg) {
-    var ul = document.getElementById('hcw-recs');
-    if (!ul) return;
-    var recs = res.recs || [];
-    var html = '';
+  function renderLinks(res, cfg) {
+    var list = document.getElementById('hcw-links');
+    var titleEl = document.getElementById('hcw-links-title');
+    if (!list) return;
+    list.innerHTML = '';
+    var recs = (res.recs || []).slice(0, 3);
+    if (titleEl) titleEl.hidden = recs.length === 0;
     for (var i = 0; i < recs.length; i++) {
-      var r = recs[i];
-      html += '<li class="hcw-rec status-' + esc(r.status) + '">' +
-        '<a class="hcw-rec-link" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' +
-        '<span class="hcw-rec-tag">' + esc(r.tag) + '</span>' +
-        '<span class="hcw-rec-title">' + esc(r.title) + '</span>' +
-        '<span class="hcw-rec-desc">' + esc(r.desc) + '</span>' +
-        '<span class="hcw-rec-go">글 읽기 →</span>' +
-        '</a></li>';
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = recs[i].url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = recs[i].title;
+      li.appendChild(a);
+      list.appendChild(li);
     }
-    if (!html) {
-      html = '<li class="hcw-rec-empty">수치를 입력하면 결과에 맞는 글을 연결해 드립니다.</li>';
-    }
-    ul.innerHTML = html;
-
-    var sub = document.getElementById('hcw-recs-sub');
-    if (sub) {
-      var hasAbnormal = res.counts.suspect > 0 || res.counts.borderline > 0;
-      sub.textContent = hasAbnormal
-        ? '질환의심·경계로 나온 항목을 먼저 골라 연결했습니다. 내과 건강노트의 실제 공개 글입니다.'
-        : '입력한 수치와 함께 읽으면 좋은 내과 건강노트 공개 글입니다.';
-    }
-  }
-
-  function renderNotes(cfg) {
-    var el = document.getElementById('hcw-notes');
-    if (!el) return;
-    var C = cfg.criteria;
-    var a = cfg.articles || {};
-    var hm = C.hgb.male, hf = C.hgb.female;
-    var html = '';
-    html += '<p><b>판정 기준</b> ' + esc(cfg.asOf) + '</p>';
-    html += '<p><b>빈혈(혈색소)</b> 남 정상A ' + fmtDec(hm.normalMin) + '~' + fmtDec(hm.normalMax) +
-      ' · 정상B ' + fmtDec(hm.suspectBelow) + '~' + fmtDec(hm.normalMin - 0.1) + ' · 질환의심 ' + fmtDec(hm.suspectBelow) + ' 미만 / 여 정상A ' +
-      fmtDec(hf.normalMin) + '~' + fmtDec(hf.normalMax) + ' · 정상B ' + fmtDec(hf.suspectBelow) + '~' + fmtDec(hf.normalMin - 0.1) +
-      ' · 질환의심 ' + fmtDec(hf.suspectBelow) + ' 미만. 상한을 넘으면 정상A 범위 밖으로 보고 경계·상담 권장으로 표시합니다.</p>';
-    html += '<p><b>당뇨병(공복혈당)</b> 정상A ' + fmt1(C.glucose.borderlineMin) + ' 미만 · 정상B(공복혈당장애) ' +
-      fmt1(C.glucose.borderlineMin) + '~' + fmt1(C.glucose.suspectMin - 1) + ' · 질환의심 ' + fmt1(C.glucose.suspectMin) + ' 이상.</p>';
-    html += '<p><b>이상지질혈증(LDL)</b> 정상A ' + fmt1(C.ldl.borderlineMin) + ' 미만 · 정상B(경계) ' +
-      fmt1(C.ldl.borderlineMin) + '~' + fmt1(C.ldl.suspectMin - 1) + ' · 질환의심 ' + fmt1(C.ldl.suspectMin) +
-      ' 이상. 당뇨병이 동반되면 100 미만을 기준으로 볼 수 있습니다(의사 판단 시 수정).</p>';
-    html += '<p><b>간장질환</b> AST ' + fmt1(maxNormal(C.ast)) + ' 이하 정상 · ' + fmt1(C.ast.borderlineMin) + '~' + fmt1(C.ast.suspectMin - 1) + ' 경계 · ' + fmt1(C.ast.suspectMin) +
-      ' 이상 질환의심 / ALT ' + fmt1(maxNormal(C.alt)) + ' 이하 정상 · ' + fmt1(C.alt.borderlineMin) + '~' + fmt1(C.alt.suspectMin - 1) + ' 경계 · ' + fmt1(C.alt.suspectMin) +
-      ' 이상 질환의심. 두 수치 중 더 높은 판정을 따릅니다.</p>';
-    html += '<p><b>신장질환(사구체여과율)</b> ' + fmt1(C.egfr.suspectBelow) + ' 이상 정상 · ' + fmt1(C.egfr.suspectBelow) + ' 미만 질환의심(정상B 없음). 크레아티닌 1.5 초과도 질환의심입니다.</p>';
-    html += '<p><b>참고</b> 혈액검사 기준 수치는 검진기관별로 다를 수 있습니다. 세계보건기구(WHO) 빈혈 기준(남 13, 비임신 여 12 미만)과 국가검진 기준은 다릅니다.</p>';
-    if (a.checkup && a.checkup.url) {
-      html += '<p class="hcw-notes-link"><b>검진 일정</b> <a href="' + esc(a.checkup.url) + '" target="_blank" rel="noopener noreferrer">' +
-        esc(a.checkup.title) + '</a></p>';
-    }
-    el.innerHTML = html;
-  }
-
-  function renderDisclaimer(cfg) {
-    var el = document.getElementById('hcw-disclaimer');
-    if (!el) return;
-    el.textContent = cfg.disclaimer + ' 이 도구는 입력한 수치를 국가건강검진 판정 기준과 비교하는 참고용 계산기이며, 검진 결과표의 공식 판정을 대신하지 않습니다.';
+    list.hidden = recs.length === 0;
   }
 
   function renderCta(cfg) {
@@ -591,51 +563,24 @@
     var c = cfg.cta;
     if (c.enabled === false) { box.hidden = true; return; }
     box.hidden = false;
-
-    setText('hcw-cta-eyebrow', c.eyebrow || '');
-    setText('hcw-cta-title-text', c.title || '');
+    setText('hcw-cta-title', c.title || '');
     setText('hcw-cta-desc', c.description || '');
-
-    var btn = document.getElementById('hcw-cta-btn');
-    if (btn) {
-      var url = String(c.url || '').trim();
-      btn.textContent = c.buttonText || '보기';
-      if (url && url !== '#') {
-        btn.href = url;
-        if (c.openInNewTab !== false) btn.target = '_blank'; else btn.removeAttribute('target');
-        btn.rel = 'noopener noreferrer' + (c.sponsored ? ' sponsored' : '');
-        btn.classList.remove('is-disabled');
-        btn.removeAttribute('aria-disabled');
-      } else {
-        btn.removeAttribute('href');
-        btn.removeAttribute('target');
-        btn.setAttribute('aria-disabled', 'true');
-        btn.classList.add('is-disabled');
-      }
-    }
-
-    var sp = document.getElementById('hcw-cta-sponsored');
-    if (sp) sp.hidden = !c.sponsored;
-
-    var note = document.getElementById('hcw-cta-note');
-    if (note) {
-      if (c.sponsored && c.sponsorNote) { note.hidden = false; note.textContent = c.sponsorNote; }
-      else { note.hidden = true; note.textContent = ''; }
+    var url = String(c.url || '').trim();
+    if (url && url !== '#') {
+      box.href = url;
+      if (c.openInNewTab !== false) box.target = '_blank'; else box.removeAttribute('target');
+      box.rel = 'noopener noreferrer';
+    } else {
+      box.hidden = true;
     }
   }
 
   /* ---------- iframe 높이 자동 조절(postMessage) ---------- */
 
-  /* iframe 높이는 '루트 요소의 실제 높이'로 잰다.
-   * documentElement.scrollHeight는 iframe 뷰포트 높이보다 작아지지 않아서(내용이 줄어도 높이가 안 줄어듦)
-   * 입력을 지우거나 프리셋을 바꿔 내용이 짧아질 때 iframe이 따라 줄어들지 않는 문제가 생긴다. */
   function contentHeight() {
     var root = document.getElementById('hcw-root');
     if (root && typeof root.getBoundingClientRect === 'function') {
-      var rect = root.getBoundingClientRect();
-      var padB = 0;
-      if (typeof getComputedStyle === 'function' && document.body) padB = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
-      return Math.max(1, Math.ceil(rect.bottom + (window.scrollY || 0) + padB + 1));
+      return Math.max(1, Math.ceil(root.getBoundingClientRect().bottom + (window.scrollY || 0) + 2));
     }
     var h = Math.ceil(document.documentElement.scrollHeight);
     if (document.body && document.body.scrollHeight > h) h = Math.ceil(document.body.scrollHeight);
@@ -651,7 +596,7 @@
 
   /* ---------- DOM 초기화 ---------- */
 
-  var state = { cfg: null, lastResult: null, bound: false };
+  var state = { cfg: null, lastResult: null, bound: false, gender: 'male', activePreset: 'male40' };
 
   function inputVal(id) {
     var el = document.getElementById(id);
@@ -659,9 +604,8 @@
   }
 
   function readInputs() {
-    var g = document.querySelector('input[name="hcw-gender"]:checked');
     return {
-      gender: g ? g.value : 'male',
+      gender: state.gender,
       hgb: inputVal('hcw-hgb'),
       glucose: inputVal('hcw-glucose'),
       ldl: inputVal('hcw-ldl'),
@@ -671,17 +615,19 @@
     };
   }
 
-  function render() {
-    // 매 렌더마다 config.js 값을 다시 읽어, 런타임 설정 변경(CTA 교체 등)도 바로 반영
+  function syncChips() {
+    var gchips = document.querySelectorAll('[data-gender]');
+    for (var i = 0; i < gchips.length; i++) gchips[i].classList.toggle('is-on', gchips[i].getAttribute('data-gender') === state.gender);
+    var pchips = document.querySelectorAll('[data-preset]');
+    for (var j = 0; j < pchips.length; j++) pchips[j].classList.toggle('is-on', pchips[j].getAttribute('data-preset') === state.activePreset);
+  }
+
+  function renderDom() {
     state.cfg = getConfig();
     var res = judgeAll(readInputs(), state.cfg.criteria, state.cfg);
     state.lastResult = res;
-    renderFields(res);
-    renderSummary(res);
-    renderCards(res);
-    renderRecs(res, state.cfg);
-    renderNotes(state.cfg);
-    renderDisclaimer(state.cfg);
+    syncChips();
+    paint(res, state.cfg);
     renderCta(state.cfg);
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(postHeight);
     else postHeight();
@@ -696,28 +642,29 @@
     }
   }
 
-  function setGender(gender) {
-    var radios = document.querySelectorAll('input[name="hcw-gender"]');
-    for (var i = 0; i < radios.length; i++) radios[i].checked = (radios[i].value === (gender === 'female' ? 'female' : 'male'));
-  }
-
   function applyPreset(key) {
-    var cfg = getConfig();
+    var cfg = state.cfg || getConfig();
     var p = cfg.presets[key];
     if (!p) return null;
-    state.cfg = cfg;
+    state.gender = p.gender === 'female' ? 'female' : 'male';
+    state.activePreset = key;
     applyValues(p);
-    setGender(p.gender);
-    return render();
+    return renderDom();
   }
 
-  function reset() {
-    var cfg = getConfig();
-    var key = cfg.defaults.preset;
-    if (cfg.presets[key]) return applyPreset(key);
-    applyValues(cfg.defaults);
-    setGender(cfg.defaults.gender);
-    return render();
+  function applyDefaults() {
+    var d = state.cfg.defaults;
+    if (d.preset && state.cfg.presets[d.preset]) {
+      applyPreset(d.preset);
+    } else {
+      state.gender = d.gender === 'female' ? 'female' : 'male';
+      state.activePreset = null;
+      renderDom();
+    }
+  }
+
+  function markManual() {
+    state.activePreset = null;
   }
 
   function bind() {
@@ -728,21 +675,22 @@
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
       if (el) {
-        el.addEventListener('input', render);
-        el.addEventListener('change', render);
+        el.addEventListener('input', function () { markManual(); renderDom(); });
+        el.addEventListener('change', function () { markManual(); renderDom(); });
       }
     }
-    var radios = document.querySelectorAll('input[name="hcw-gender"]');
-    for (var j = 0; j < radios.length; j++) {
-      radios[j].addEventListener('change', render);
-      radios[j].addEventListener('input', render);
+    var gchips = document.querySelectorAll('[data-gender]');
+    for (var g = 0; g < gchips.length; g++) {
+      gchips[g].addEventListener('click', function () {
+        state.gender = this.getAttribute('data-gender') === 'female' ? 'female' : 'male';
+        markManual();
+        renderDom();
+      });
     }
-    var chips = document.querySelectorAll('[data-preset]');
-    for (var k = 0; k < chips.length; k++) {
-      chips[k].addEventListener('click', function () { applyPreset(this.getAttribute('data-preset')); });
+    var pchips = document.querySelectorAll('[data-preset]');
+    for (var p = 0; p < pchips.length; p++) {
+      pchips[p].addEventListener('click', function () { applyPreset(this.getAttribute('data-preset')); });
     }
-    var rst = document.getElementById('hcw-reset');
-    if (rst) rst.addEventListener('click', reset);
 
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', postHeight);
@@ -751,8 +699,7 @@
     if (typeof ResizeObserver === 'function') {
       try {
         var root = document.getElementById('hcw-root') || document.body;
-        var ro = new ResizeObserver(function () { postHeight(); });
-        ro.observe(root);
+        new ResizeObserver(function () { postHeight(); }).observe(root);
       } catch (e) { /* ignore */ }
     }
   }
@@ -761,37 +708,26 @@
     if (typeof document === 'undefined') return null;
     state.cfg = getConfig();
     if (!document.getElementById('hcw-root')) return null;
-    var d = state.cfg.defaults;
-    if (state.cfg.presets[d.preset]) {
-      var p = state.cfg.presets[d.preset];
-      applyValues(p);
-      setGender(p.gender);
-    } else {
-      setGender(d.gender);
-    }
     bind();
-    return render();
+    applyDefaults();
+    return state.lastResult;
   }
 
   if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-    else init();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
   }
 
   return {
-    HEIGHT_MSG: HEIGHT_MSG,
     judgeAll: judgeAll,
-    classifyHgb: classifyHgb,
-    classifyHigh: classifyHigh,
     init: init,
-    render: render,
-    applyPreset: applyPreset,
-    reset: reset,
-    getConfig: getConfig,
+    render: renderDom,
     getLastResult: function () { return state.lastResult; },
+    HEIGHT_MSG: HEIGHT_MSG,
     FALLBACK_CRITERIA: FALLBACK_CRITERIA,
-    FALLBACK_DEFAULTS: FALLBACK_DEFAULTS,
-    FALLBACK_PRESETS: FALLBACK_PRESETS,
-    FALLBACK_ARTICLES: FALLBACK_ARTICLES
+    FALLBACK_DEFAULTS: FALLBACK_DEFAULTS
   };
 });

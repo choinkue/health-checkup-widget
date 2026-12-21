@@ -3,533 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>국가건강검진 5대 수치 자가판독기 | 내과 건강노트</title>
-<meta name="description" content="혈색소·공복혈당·LDL 콜레스테롤·간수치(AST/ALT)·사구체여과율을 넣으면 국가건강검진 판정 기준(정상A·정상B·질환의심)으로 바로 해석하고, 결과에 맞는 읽을 글을 연결합니다.">
+<title>국가건강검진 수치 쉬운 판독기 | 내과 건강노트</title>
+<meta name="description" content="검진표에 적힌 혈색소·공복혈당·LDL 숫자만 넣으면 정상인지, 다시 봐야 하는지 쉬운 말로 알려주는 국가건강검진 수치 판독기.">
 <style>
-  :root {
-    --navy: #0f2942;
-    --navy2: #163a5f;
-    --teal: #0f766e;
-    --teal-bg: #ecfdf5;
-    --line: #d7e1ee;
-    --soft: #f4f7fb;
-    --ink: #1f2937;
-    --muted: #6b7280;
-    --ok: #15803d;
-    --ok-bg: #ecfdf5;
-    --ok-line: #86efac;
-    --warn: #b45309;
-    --warn-bg: #fffbeb;
-    --warn-line: #fcd34d;
-    --bad: #b91c1c;
-    --bad-bg: #fef2f2;
-    --bad-line: #fca5a5;
-    --none-c: #64748b;
-    --none-bg: #f1f5f9;
-    --none-line: #cbd5e1;
+  :root{
+    --navy:#0f2942; --ink:#16233a; --muted:#4b5563; --line:#cfd9e6;
+    --soft:#f2f6fb; --accent:#0b6b57; --accent-bg:#e8f7f1; --gold:#b45309; --gold-bg:#fff7e6;
+    --red:#b42318; --red-bg:#fef2f2;
   }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  html, body { margin: 0; padding: 0; background: #ffffff; }
-  body {
-    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: var(--ink);
-    -webkit-text-size-adjust: 100%;
-    line-height: 1.45;
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0;background:#fff}
+  body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
+  .w{max-width:680px;margin:0 auto;padding:14px 12px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+  .w-title{margin:0;font-size:24px;line-height:1.28;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+  .w-sub{margin:6px 0 0;font-size:17px;color:var(--muted);line-height:1.45}
+  .w-q{margin:16px 0 7px;font-size:18px;font-weight:800;color:var(--navy);line-height:1.3}
+  .w-q b{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:6px;border-radius:999px;background:var(--navy);color:#fff;font-size:15px;text-align:center;vertical-align:2px}
+  .w-field{display:flex;align-items:center;gap:8px;min-height:58px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--soft)}
+  .w-field:focus-within{border-color:var(--accent);background:#fff}
+  .w-field input{flex:1 1 auto;min-width:0;width:100%;height:52px;border:0;background:transparent;outline:none;font-family:inherit;font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+  .w-field input::-webkit-outer-spin-button,.w-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .w-field input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+  .w-unit{flex:0 0 auto;font-size:17px;font-weight:700;color:var(--muted)}
+  .w-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .w-chip{flex:1 1 0;min-width:84px;min-height:50px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;line-height:1.25}
+  .w-chip:hover{border-color:var(--navy)}
+  .w-chip.is-on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .w-seg{display:flex;gap:8px}
+  .w-seg .w-chip{min-height:54px}
+  .w-hero{margin-top:16px;padding:16px 16px 15px;border-radius:16px;background:var(--navy);color:#fff}
+  .w-hero-label{margin:0;font-size:17px;font-weight:700;color:rgba(255,255,255,.85)}
+  .w-hero-value{margin:2px 0 0;font-size:clamp(28px,7.5vw,38px);line-height:1.18;font-weight:800;letter-spacing:-.02em;color:#fff;word-break:keep-all}
+  .w-hero-value.is-ok{color:#7de3c4}
+  .w-hero-line{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:18px;font-weight:700;line-height:1.45;color:#fff}
+  .w-items{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .w-item{padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .w-item.is-suspect{border:2px solid var(--red);background:var(--red-bg)}
+  .w-item.is-borderline{border:2px solid var(--gold);background:var(--gold-bg)}
+  .w-item-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .w-item-name{font-size:18px;font-weight:800;color:var(--navy)}
+  .w-item-val{font-size:18px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+  .w-pill{margin-left:auto;flex:0 0 auto;padding:2px 10px;border-radius:999px;font-size:15px;font-weight:800;color:#fff}
+  .w-pill.normal{background:var(--accent)}
+  .w-pill.borderline{background:var(--gold)}
+  .w-pill.suspect{background:var(--red)}
+  .w-item-line{margin:5px 0 0;font-size:17px;line-height:1.45;color:#1f2937;font-weight:600}
+  .w-msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:17px;font-weight:700;line-height:1.45}
+  .w-msg.ok{background:var(--accent-bg);color:#0a5a49}
+  .w-msg.warn{background:var(--red-bg);color:var(--red)}
+  .w-msg.tip{background:var(--gold-bg);color:#8a4b06}
+  .w-more{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);overflow:hidden}
+  .w-more summary{display:flex;align-items:center;min-height:54px;padding:0 14px;font-size:17px;font-weight:800;color:var(--navy);cursor:pointer;list-style:none}
+  .w-more summary::-webkit-details-marker{display:none}
+  .w-more summary::after{content:"＋";margin-left:auto;font-size:20px;font-weight:800;color:var(--muted)}
+  .w-more[open] summary::after{content:"－"}
+  .w-more-body{padding:2px 14px 14px;background:#fff;border-top:1px solid var(--line)}
+  .w-more-body p{margin:9px 0 0;font-size:16px;line-height:1.6;color:#374151}
+  .w-more-body b{color:var(--navy)}
+  .w-more-body .w-q{margin-top:12px;font-size:17px}
+  .w-cta{display:block;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none}
+  .w-cta-label{margin:0;font-size:15px;font-weight:700;color:#7de3c4}
+  .w-cta-title{margin:2px 0 0;font-size:18px;font-weight:800;line-height:1.35}
+  .w-cta-more{margin:4px 0 0;font-size:15px;color:#cbd5e1;line-height:1.4}
+  .w-links-title{margin:14px 0 0;font-size:17px;font-weight:800;color:var(--navy)}
+  .w-links{margin:8px 0 0;padding:0;list-style:none}
+  .w-links li+li{margin-top:6px}
+  .w-links a{display:flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-size:17px;font-weight:700;text-decoration:none;line-height:1.35}
+  .w-links a::after{content:"›";margin-left:auto;margin-left:auto;color:var(--accent);font-size:20px}
+  .w-foot{margin:10px 2px 0;font-size:15px;line-height:1.55;color:#6b7280}
+  @media (max-width:359px){
+    .w-title{font-size:22px}
+    .w-field input{font-size:22px}
   }
-  .hcw {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 14px 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: #fff;
-    overflow: hidden;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-  }
-  .hcw-head { padding: 2px 2px 0; }
-  .hcw-kicker {
-    margin: 0 0 3px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--teal);
-    letter-spacing: .02em;
-  }
-  .hcw-title {
-    margin: 0;
-    font-size: 19px;
-    line-height: 1.3;
-    font-weight: 800;
-    color: var(--navy);
-    letter-spacing: -.01em;
-  }
-  .hcw-sub {
-    margin: 5px 0 0;
-    font-size: 12.5px;
-    color: var(--muted);
-    line-height: 1.5;
-  }
-
-  /* 성별 + 예시 */
-  .hcw-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .hcw-seg {
-    flex: 0 1 150px;
-    min-width: 0;
-    margin: 0;
-    padding: 4px 8px 7px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .hcw-seg legend { padding: 0 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
-  .hcw-seg label { position: relative; flex: 1 1 0; min-width: 0; text-align: center; }
-  .hcw-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .hcw-seg span {
-    display: block;
-    padding: 7px 4px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--navy2);
-    font-size: 12.5px;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .hcw-seg input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
-  .hcw-seg input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 1px; }
-
-  .hcw-presets { flex: 1 1 240px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; align-content: center; }
-  .hcw-chip {
-    appearance: none;
-    border: 1px solid var(--line);
-    background: var(--soft);
-    color: var(--navy2);
-    border-radius: 999px;
-    padding: 6px 10px;
-    font-family: inherit;
-    font-size: 11.5px;
-    font-weight: 700;
-    line-height: 1.25;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .hcw-chip:hover { border-color: var(--teal); }
-  .hcw-chip:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
-  .hcw-chip.is-reset { background: #fff; color: var(--muted); border-style: dashed; }
-
-  /* 입력 */
-  .hcw-inputs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-    gap: 8px;
-    margin-top: 10px;
-  }
-  @media (min-width: 620px) {
-    .hcw-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  .hcw-field {
-    min-width: 0;
-    background: var(--soft);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 7px 10px 8px;
-    transition: border-color .15s ease, background .15s ease;
-  }
-  .hcw-field-label {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
-    line-height: 1.3;
-    margin-bottom: 1px;
-  }
-  .hcw-unit { font-weight: 500; font-size: 10.5px; color: #94a3b8; white-space: nowrap; }
-  .hcw-input-wrap { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
-  .hcw-input-wrap input {
-    width: 100%;
-    min-width: 0;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    outline: none;
-    font-family: inherit;
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--navy);
-    font-variant-numeric: tabular-nums;
-  }
-  .hcw-input-wrap input::-webkit-outer-spin-button,
-  .hcw-input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .hcw-field-tag {
-    flex: 0 0 auto;
-    font-size: 10.5px;
-    font-weight: 800;
-    white-space: nowrap;
-    line-height: 1.2;
-  }
-  .hcw-field-tag.is-normal { color: var(--ok); }
-  .hcw-field-tag.is-borderline { color: var(--warn); }
-  .hcw-field-tag.is-suspect { color: var(--bad); }
-  .hcw-field-tag.is-none { color: #94a3b8; }
-  .hcw-field:focus-within { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(15, 118, 110, .14); }
-  .hcw-field[data-status="normal"] { background: var(--ok-bg); border-color: var(--ok-line); }
-  .hcw-field[data-status="borderline"] { background: var(--warn-bg); border-color: var(--warn-line); }
-  .hcw-field[data-status="suspect"] { background: var(--bad-bg); border-color: var(--bad-line); }
-
-  /* 요약 타일 */
-  .hcw-summary {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 11px;
-  }
-  .hcw-stat {
-    min-width: 0;
-    padding: 8px 10px 9px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--soft);
-  }
-  .hcw-stat.is-hero { grid-column: 1 / -1; background: var(--navy); border-color: var(--navy); }
-  .hcw-stat.is-hero.status-suspect { background: #991b1b; border-color: #991b1b; }
-  .hcw-stat.is-hero.status-borderline { background: #92400e; border-color: #92400e; }
-  .hcw-stat.is-hero.status-normal { background: #14532d; border-color: #14532d; }
-  .hcw-stat-label { margin: 0; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.3; }
-  .hcw-stat.is-hero .hcw-stat-label { color: rgba(255, 255, 255, .78); }
-  .hcw-stat-value {
-    margin: 2px 0 0;
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--navy);
-    line-height: 1.3;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
-  .hcw-stat.is-hero .hcw-stat-value { color: #fff; font-size: 18px; }
-  .hcw-stat.is-suspect .hcw-stat-value { color: var(--bad); }
-  .hcw-stat.is-borderline .hcw-stat-value { color: var(--warn); }
-  .hcw-stat.is-normal .hcw-stat-value { color: var(--ok); }
-  .hcw-stat.is-hero .hcw-stat-value { color: #fff; }
-  .hcw-stat-sub { margin: 1px 0 0; font-size: 11px; color: var(--muted); line-height: 1.35; }
-  .hcw-stat.is-hero .hcw-stat-sub { color: rgba(255, 255, 255, .86); }
-
-  /* 항목별 판정 카드 */
-  .hcw-cards { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 9px; }
-  @media (min-width: 620px) {
-    .hcw-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  .hcw-card {
-    min-width: 0;
-    padding: 10px 12px 11px;
-    border: 1px solid var(--line);
-    border-left-width: 5px;
-    border-radius: 12px;
-    background: #fff;
-  }
-  .hcw-card.status-normal { border-left-color: #22c55e; }
-  .hcw-card.status-borderline { border-left-color: #f59e0b; }
-  .hcw-card.status-suspect { border-left-color: #ef4444; }
-  .hcw-card.status-none { border-left-color: #cbd5e1; }
-  .hcw-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
-  .hcw-card h2 {
-    margin: 0;
-    min-width: 0;
-    font-size: 13.5px;
-    font-weight: 800;
-    color: var(--navy);
-    line-height: 1.35;
-  }
-  .hcw-card-val { display: block; margin-top: 1px; font-size: 13px; font-weight: 700; color: var(--navy2); font-variant-numeric: tabular-nums; }
-  .hcw-badge {
-    flex: 0 0 auto;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 800;
-    white-space: nowrap;
-    border: 1px solid transparent;
-    line-height: 1.4;
-  }
-  .hcw-badge.sm { padding: 1px 7px; font-size: 10px; }
-  .hcw-badge.is-normal { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-line); }
-  .hcw-badge.is-borderline { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
-  .hcw-badge.is-suspect { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-line); }
-  .hcw-badge.is-none { background: var(--none-bg); color: var(--none-c); border-color: var(--none-line); }
-  .hcw-card-line { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink); }
-  .hcw-card-ref { margin: 5px 0 0; padding-top: 5px; border-top: 1px dashed var(--line); font-size: 10.5px; line-height: 1.5; color: var(--muted); }
-
-  .hcw-subrows { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-  .hcw-subrow {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    padding: 5px 8px;
-    border-radius: 8px;
-    background: var(--soft);
-    font-size: 12px;
-  }
-  .hcw-subrow[data-status="borderline"] { background: var(--warn-bg); }
-  .hcw-subrow[data-status="suspect"] { background: var(--bad-bg); }
-  .hcw-subrow[data-status="normal"] { background: var(--ok-bg); }
-  .hcw-subrow-label { flex: 0 0 30px; font-weight: 800; color: var(--navy2); }
-  .hcw-subrow-val { flex: 1 1 auto; min-width: 0; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
-
-  /* 맞춤 추천 읽을거리 */
-  .hcw-recs-wrap { margin-top: 12px; }
-  .hcw-sec-title { margin: 0; font-size: 14px; font-weight: 800; color: var(--navy); line-height: 1.35; }
-  .hcw-sec-sub { margin: 3px 0 8px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
-  .hcw-rec-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .hcw-rec { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-  .hcw-rec-link { display: block; padding: 10px 12px 11px; text-decoration: none; color: inherit; }
-  .hcw-rec-link:hover .hcw-rec-title { text-decoration: underline; }
-  .hcw-rec-tag {
-    display: inline-block;
-    margin-bottom: 4px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #e0f2f1;
-    color: var(--teal);
-    font-size: 10.5px;
-    font-weight: 800;
-    line-height: 1.4;
-  }
-  .hcw-rec.status-suspect .hcw-rec-tag { background: #fee2e2; color: #b91c1c; }
-  .hcw-rec.status-borderline .hcw-rec-tag { background: #fef3c7; color: #92400e; }
-  .hcw-rec.status-normal .hcw-rec-tag { background: #dcfce7; color: #166534; }
-  .hcw-rec.status-info .hcw-rec-tag { background: #e2e8f0; color: #475569; }
-  .hcw-rec-title { display: block; font-size: 13.5px; font-weight: 800; color: var(--navy); line-height: 1.4; }
-  .hcw-rec-desc { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
-  .hcw-rec-go { display: block; margin-top: 5px; font-size: 11.5px; font-weight: 700; color: var(--teal); }
-  .hcw-rec-empty { padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; font-size: 12px; color: var(--muted); }
-
-  /* 기준·주의 */
-  .hcw-notes {
-    margin: 10px 0 0;
-    padding: 8px 11px 9px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--soft);
-    font-size: 11px;
-    line-height: 1.55;
-    color: #4b5563;
-  }
-  .hcw-notes p { margin: 0; }
-  .hcw-notes p + p { margin-top: 3px; }
-  .hcw-notes b { color: var(--navy); }
-  .hcw-notes a { color: var(--teal); font-weight: 700; }
-
-  /* 전환 CTA */
-  .hcw-cta {
-    margin-top: 11px;
-    padding: 12px 13px 12px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #0f2942 0%, #163a5f 100%);
-    color: #fff;
-  }
-  .hcw-cta-eyebrow { margin: 0 0 2px; font-size: 10.5px; font-weight: 700; color: #7dd3c7; letter-spacing: .02em; }
-  .hcw-cta-title { margin: 0; font-size: 14.5px; font-weight: 800; line-height: 1.35; }
-  .hcw-cta-desc { margin: 4px 0 9px; font-size: 12px; line-height: 1.45; color: #cbd5e1; }
-  .hcw-cta-btn {
-    display: block;
-    padding: 10px 12px;
-    border-radius: 9px;
-    background: #fff;
-    color: var(--navy);
-    font-size: 13.5px;
-    font-weight: 800;
-    text-align: center;
-    text-decoration: none;
-    line-height: 1.35;
-  }
-  .hcw-cta-btn.is-disabled { opacity: .55; cursor: default; }
-  .hcw-cta-note { margin: 6px 0 0; font-size: 10px; line-height: 1.4; color: #94a3b8; }
-  .hcw-sponsored {
-    display: inline-block;
-    margin-left: 5px;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, .18);
-    font-size: 9.5px;
-    font-weight: 700;
-    vertical-align: middle;
-  }
-  .hcw-foot { margin: 8px 2px 0; font-size: 10.5px; line-height: 1.5; color: #6b7280; }
-  .hcw-foot b { color: var(--navy); }
 </style>
 </head>
 <body>
-<main class="hcw" id="hcw-root">
-  <header class="hcw-head">
-    <p class="hcw-kicker">내과 건강노트 · 국가건강검진 자가판독기</p>
-    <h1 class="hcw-title">국가건강검진 5대 수치 자가판독기</h1>
-    <p class="hcw-sub">혈색소 · 공복혈당 · LDL 콜레스테롤 · 간수치(AST/ALT) · 사구체여과율을 입력하면 국가건강검진 판정 기준으로 정상·경계·질환의심을 바로 해석해 드립니다.</p>
+<main class="w" id="hcw-root">
+  <header>
+    <h1 class="w-title">건강검진 숫자, 쉽게 풀어드려요</h1>
+    <p class="w-sub">검진표에 적힌 숫자를 넣으면 정상인지, 다시 봐야 하는지 바로 알려드려요.</p>
   </header>
 
-  <section class="hcw-controls" aria-label="성별과 예시 선택">
-    <fieldset class="hcw-seg">
-      <legend>성별</legend>
-      <label><input type="radio" name="hcw-gender" value="male" checked><span>남성</span></label>
-      <label><input type="radio" name="hcw-gender" value="female"><span>여성</span></label>
-    </fieldset>
-    <div class="hcw-presets" role="group" aria-label="예시 불러오기">
-      <button type="button" class="hcw-chip" data-preset="male40">40대 남성 예시</button>
-      <button type="button" class="hcw-chip" data-preset="female30">30대 여성 예시</button>
-      <button type="button" class="hcw-chip" data-preset="male50">50대 남성 예시</button>
-      <button type="button" class="hcw-chip is-reset" id="hcw-reset">초기화</button>
+  <p class="w-q" id="hcw-q-preset"><b>예</b>예시로 먼저 볼까요?</p>
+  <div class="w-chips" role="group" aria-label="예시 채우기">
+    <button type="button" class="w-chip is-on" data-preset="male40">40대 남성</button>
+    <button type="button" class="w-chip" data-preset="male50">50대 남성</button>
+    <button type="button" class="w-chip" data-preset="female30">30대 여성</button>
+  </div>
+
+  <p class="w-q" id="hcw-q-gender"><b>1</b>성별</p>
+  <div class="w-seg" role="group" aria-labelledby="hcw-q-gender">
+    <button type="button" class="w-chip is-on" data-gender="male">남성</button>
+    <button type="button" class="w-chip" data-gender="female">여성</button>
+  </div>
+
+  <p class="w-q" id="hcw-q-hgb"><b>2</b>혈색소 (빈혈 수치)</p>
+  <div class="w-field">
+    <input id="hcw-hgb" type="number" inputmode="decimal" min="0" max="30" step="0.1" value="12.4" aria-labelledby="hcw-q-hgb" aria-describedby="hcw-hgb-unit">
+    <span class="w-unit" id="hcw-hgb-unit">g/dL</span>
+  </div>
+
+  <p class="w-q" id="hcw-q-glucose"><b>3</b>공복혈당</p>
+  <div class="w-field">
+    <input id="hcw-glucose" type="number" inputmode="numeric" min="0" max="1000" step="1" value="128" aria-labelledby="hcw-q-glucose" aria-describedby="hcw-glucose-unit">
+    <span class="w-unit" id="hcw-glucose-unit">mg/dL</span>
+  </div>
+
+  <p class="w-q" id="hcw-q-ldl"><b>4</b>LDL 콜레스테롤 (나쁜 콜레스테롤)</p>
+  <div class="w-field">
+    <input id="hcw-ldl" type="number" inputmode="numeric" min="0" max="1000" step="1" value="142" aria-labelledby="hcw-q-ldl" aria-describedby="hcw-ldl-unit">
+    <span class="w-unit" id="hcw-ldl-unit">mg/dL</span>
+  </div>
+
+  <details class="w-more" id="hcw-more-inputs">
+    <summary>간수치·콩팥 기능도 넣어 보기 (선택)</summary>
+    <div class="w-more-body">
+      <p class="w-q" id="hcw-q-ast"><b>5</b>간수치 AST</p>
+      <div class="w-field">
+        <input id="hcw-ast" type="number" inputmode="numeric" min="0" max="10000" step="1" value="44" aria-labelledby="hcw-q-ast" aria-describedby="hcw-ast-unit">
+        <span class="w-unit" id="hcw-ast-unit">U/L</span>
+      </div>
+      <p class="w-q" id="hcw-q-alt"><b>6</b>간수치 ALT</p>
+      <div class="w-field">
+        <input id="hcw-alt" type="number" inputmode="numeric" min="0" max="10000" step="1" value="38" aria-labelledby="hcw-q-alt" aria-describedby="hcw-alt-unit">
+        <span class="w-unit" id="hcw-alt-unit">U/L</span>
+      </div>
+      <p class="w-q" id="hcw-q-egfr"><b>7</b>사구체여과율 (콩팥 기능)</p>
+      <div class="w-field">
+        <input id="hcw-egfr" type="number" inputmode="numeric" min="0" max="200" step="1" value="72" aria-labelledby="hcw-q-egfr" aria-describedby="hcw-egfr-unit">
+        <span class="w-unit" id="hcw-egfr-unit">mL/min</span>
+      </div>
+      <p>비워 두면 이 항목은 판정하지 않아요.</p>
     </div>
+  </details>
+
+  <section class="w-hero" aria-live="polite" aria-label="결과">
+    <p class="w-hero-label">내 검진 결과</p>
+    <p class="w-hero-value" id="hcw-verdict">-</p>
+    <p class="w-hero-line" id="hcw-line">-</p>
   </section>
 
-  <section class="hcw-inputs" aria-label="5대 수치 입력">
-    <div class="hcw-field" id="hcw-field-hgb" data-status="none">
-      <label class="hcw-field-label" for="hcw-hgb">혈색소 <span class="hcw-unit">g/dL</span></label>
-      <div class="hcw-input-wrap">
-        <input id="hcw-hgb" type="number" inputmode="decimal" step="0.1" min="0" max="30" aria-describedby="hcw-tag-hgb">
-        <span class="hcw-field-tag is-none" id="hcw-tag-hgb">미입력</span>
-      </div>
-    </div>
-    <div class="hcw-field" id="hcw-field-glucose" data-status="none">
-      <label class="hcw-field-label" for="hcw-glucose">공복혈당 <span class="hcw-unit">mg/dL</span></label>
-      <div class="hcw-input-wrap">
-        <input id="hcw-glucose" type="number" inputmode="numeric" step="1" min="0" max="1000" aria-describedby="hcw-tag-glucose">
-        <span class="hcw-field-tag is-none" id="hcw-tag-glucose">미입력</span>
-      </div>
-    </div>
-    <div class="hcw-field" id="hcw-field-ldl" data-status="none">
-      <label class="hcw-field-label" for="hcw-ldl">LDL 콜레스테롤 <span class="hcw-unit">mg/dL</span></label>
-      <div class="hcw-input-wrap">
-        <input id="hcw-ldl" type="number" inputmode="numeric" step="1" min="0" max="1000" aria-describedby="hcw-tag-ldl">
-        <span class="hcw-field-tag is-none" id="hcw-tag-ldl">미입력</span>
-      </div>
-    </div>
-    <div class="hcw-field" id="hcw-field-ast" data-status="none">
-      <label class="hcw-field-label" for="hcw-ast">AST <span class="hcw-unit">U/L</span></label>
-      <div class="hcw-input-wrap">
-        <input id="hcw-ast" type="number" inputmode="numeric" step="1" min="0" max="5000" aria-describedby="hcw-tag-ast">
-        <span class="hcw-field-tag is-none" id="hcw-tag-ast">미입력</span>
-      </div>
-    </div>
-    <div class="hcw-field" id="hcw-field-alt" data-status="none">
-      <label class="hcw-field-label" for="hcw-alt">ALT <span class="hcw-unit">U/L</span></label>
-      <div class="hcw-input-wrap">
-        <input id="hcw-alt" type="number" inputmode="numeric" step="1" min="0" max="5000" aria-describedby="hcw-tag-alt">
-        <span class="hcw-field-tag is-none" id="hcw-tag-alt">미입력</span>
-      </div>
-    </div>
-    <div class="hcw-field" id="hcw-field-egfr" data-status="none">
-      <label class="hcw-field-label" for="hcw-egfr">사구체여과율 <span class="hcw-unit">mL/min/1.73㎡</span></label>
-      <div class="hcw-input-wrap">
-        <input id="hcw-egfr" type="number" inputmode="numeric" step="1" min="0" max="200" aria-describedby="hcw-tag-egfr">
-        <span class="hcw-field-tag is-none" id="hcw-tag-egfr">미입력</span>
-      </div>
-    </div>
-  </section>
+  <section class="w-items" id="hcw-items" aria-live="polite" aria-label="항목별 결과"></section>
 
-  <section class="hcw-summary" aria-live="polite" aria-label="종합 판정 요약">
-    <div class="hcw-stat is-hero status-none" id="hcw-priority" data-status="none">
-      <p class="hcw-stat-label" id="hcw-priority-label">종합 판정</p>
-      <p class="hcw-stat-value" id="hcw-priority-name">-</p>
-      <p class="hcw-stat-sub" id="hcw-priority-sub">-</p>
+  <p class="w-msg tip" id="hcw-msg">-</p>
+
+  <details class="w-more">
+    <summary>계산 기준과 주의사항</summary>
+    <div class="w-more-body">
+      <p><b>기준</b> 보건복지부 「건강검진 실시기준」(2026년 시행) 별표의 판정기준을 따랐어요. 병원마다 참고 범위가 조금 다를 수 있어요.</p>
+      <p><b>혈색소</b> 남성은 13.0~16.5, 여성은 12.0~15.5가 정상이에요. 이보다 낮으면 빈혈을 의심해요.</p>
+      <p><b>공복혈당</b> 126 이상이면 당뇨병 질환의심, 100~125는 공복혈당장애(경계)예요.</p>
+      <p><b>LDL</b> 160 이상이면 질환의심, 130~159는 경계예요. 당뇨병이 있으면 목표가 더 낮을 수 있어요.</p>
+      <p><b>간수치</b> AST 41 이상·ALT 36 이상이면 경계, AST 51 이상·ALT 46 이상이면 질환의심이에요.</p>
+      <p><b>콩팥 기능</b> 사구체여과율이 60 미만이면 질환의심이에요.</p>
+      <p><b>주의</b> 이 결과는 참고용이에요. 최종 진단은 꼭 의사 선생님과 상담하세요.</p>
     </div>
-    <div class="hcw-stat is-suspect">
-      <p class="hcw-stat-label">질환의심</p>
-      <p class="hcw-stat-value" id="hcw-count-suspect">0개</p>
-      <p class="hcw-stat-sub" id="hcw-count-suspect-sub">없음</p>
-    </div>
-    <div class="hcw-stat is-borderline">
-      <p class="hcw-stat-label">경계·추적</p>
-      <p class="hcw-stat-value" id="hcw-count-borderline">0개</p>
-      <p class="hcw-stat-sub" id="hcw-count-borderline-sub">없음</p>
-    </div>
-    <div class="hcw-stat is-normal">
-      <p class="hcw-stat-label">정상</p>
-      <p class="hcw-stat-value" id="hcw-count-normal">0개</p>
-      <p class="hcw-stat-sub" id="hcw-count-normal-sub">없음</p>
-    </div>
-  </section>
+  </details>
 
-  <section class="hcw-cards" aria-live="polite" aria-label="5대 수치 항목별 판정">
-    <article class="hcw-card status-none" id="hcw-card-hgb" data-status="none">
-      <div class="hcw-card-head">
-        <h2>혈색소 <span class="hcw-card-val" id="hcw-val-hgb">-</span></h2>
-        <span class="hcw-badge is-none" id="hcw-badge-hgb">미입력</span>
-      </div>
-      <p class="hcw-card-line" id="hcw-line-hgb">-</p>
-      <p class="hcw-card-ref" id="hcw-ref-hgb">-</p>
-    </article>
+  <a class="w-cta" id="hcw-cta" href="https://health-liver.tistory.com" target="_blank" rel="noopener noreferrer">
+    <p class="w-cta-label">이어서 읽기</p>
+    <p class="w-cta-title" id="hcw-cta-title">내과 건강노트에서 검진표 수치 해석 더 보기</p>
+    <p class="w-cta-more" id="hcw-cta-desc">혈색소·공복혈당·LDL·간수치·사구체여과율을 공개 자료로 정리했어요.</p>
+  </a>
 
-    <article class="hcw-card status-none" id="hcw-card-glucose" data-status="none">
-      <div class="hcw-card-head">
-        <h2>공복혈당 <span class="hcw-card-val" id="hcw-val-glucose">-</span></h2>
-        <span class="hcw-badge is-none" id="hcw-badge-glucose">미입력</span>
-      </div>
-      <p class="hcw-card-line" id="hcw-line-glucose">-</p>
-      <p class="hcw-card-ref" id="hcw-ref-glucose">-</p>
-    </article>
+  <p class="w-links-title" id="hcw-links-title">이 수치와 관련된 글</p>
+  <ul class="w-links" id="hcw-links" aria-label="관련 글"></ul>
 
-    <article class="hcw-card status-none" id="hcw-card-ldl" data-status="none">
-      <div class="hcw-card-head">
-        <h2>LDL 콜레스테롤 <span class="hcw-card-val" id="hcw-val-ldl">-</span></h2>
-        <span class="hcw-badge is-none" id="hcw-badge-ldl">미입력</span>
-      </div>
-      <p class="hcw-card-line" id="hcw-line-ldl">-</p>
-      <p class="hcw-card-ref" id="hcw-ref-ldl">-</p>
-    </article>
-
-    <article class="hcw-card status-none" id="hcw-card-liver" data-status="none">
-      <div class="hcw-card-head">
-        <h2>간수치 AST / ALT</h2>
-        <span class="hcw-badge is-none" id="hcw-badge-liver">미입력</span>
-      </div>
-      <div class="hcw-subrows">
-        <div class="hcw-subrow" id="hcw-subrow-ast" data-status="none">
-          <span class="hcw-subrow-label">AST</span>
-          <span class="hcw-subrow-val" id="hcw-val-ast">-</span>
-          <span class="hcw-badge sm is-none" id="hcw-badge-ast">미입력</span>
-        </div>
-        <div class="hcw-subrow" id="hcw-subrow-alt" data-status="none">
-          <span class="hcw-subrow-label">ALT</span>
-          <span class="hcw-subrow-val" id="hcw-val-alt">-</span>
-          <span class="hcw-badge sm is-none" id="hcw-badge-alt">미입력</span>
-        </div>
-      </div>
-      <p class="hcw-card-line" id="hcw-line-liver">-</p>
-      <p class="hcw-card-ref" id="hcw-ref-liver">-</p>
-    </article>
-
-    <article class="hcw-card status-none" id="hcw-card-egfr" data-status="none">
-      <div class="hcw-card-head">
-        <h2>사구체여과율(eGFR) <span class="hcw-card-val" id="hcw-val-egfr">-</span></h2>
-        <span class="hcw-badge is-none" id="hcw-badge-egfr">미입력</span>
-      </div>
-      <p class="hcw-card-line" id="hcw-line-egfr">-</p>
-      <p class="hcw-card-ref" id="hcw-ref-egfr">-</p>
-    </article>
-  </section>
-
-  <section class="hcw-recs-wrap" aria-live="polite" aria-label="맞춤 추천 읽을거리">
-    <h2 class="hcw-sec-title">맞춤 추천 읽을거리</h2>
-    <p class="hcw-sec-sub" id="hcw-recs-sub">입력한 결과에서 경계·질환의심으로 나온 항목을 기준으로 골랐습니다.</p>
-    <ul class="hcw-rec-list" id="hcw-recs"></ul>
-  </section>
-
-  <section class="hcw-notes" id="hcw-notes" aria-label="판정 기준과 주의사항">
-    <p>판정 기준을 불러오는 중입니다.</p>
-  </section>
-
-  <section class="hcw-cta" id="hcw-cta" aria-label="다음 단계">
-    <p class="hcw-cta-eyebrow" id="hcw-cta-eyebrow">다음 단계</p>
-    <p class="hcw-cta-title"><span id="hcw-cta-title-text">내과 건강노트에서 검진표 수치 해석 더 보기</span><span class="hcw-sponsored" id="hcw-cta-sponsored" hidden>제휴 링크</span></p>
-    <p class="hcw-cta-desc" id="hcw-cta-desc"></p>
-    <a class="hcw-cta-btn" id="hcw-cta-btn" href="#">내과 건강노트 글 보기</a>
-    <p class="hcw-cta-note" id="hcw-cta-note" hidden></p>
-  </section>
-
-  <p class="hcw-foot" id="hcw-disclaimer"><b>참고</b> 국가건강검진 일반 기준 참고용이며 최종 진단은 의사 상담이 필요합니다.</p>
+  <p class="w-foot">국가건강검진 일반 기준 참고용이며 최종 진단은 의사 상담이 필요합니다.</p>
 </main>
 <script src="config.js"></script>
 <script src="widget.js"></script>
