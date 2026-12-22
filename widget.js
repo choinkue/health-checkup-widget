@@ -16,6 +16,8 @@
   'use strict';
 
   var HEIGHT_MSG = 'health-checkup-widget:height';
+  var STORE_KEY = 'health-checkup-widget:v2';
+  var STEP_INC = { hgb: 0.1, glucose: 5, ldl: 5, ast: 5, alt: 5, egfr: 5 };
 
   var FALLBACK_ASOF = '보건복지부 「건강검진 실시기준」(보건복지부 고시 제2026-6호, 2026.1.1 시행) 별표 4의 별첨 · 2026-12-19 확인';
   var FALLBACK_DISCLAIMER = '국가건강검진 일반 기준 참고용이며 최종 진단은 의사 상담이 필요합니다.';
@@ -23,9 +25,10 @@
   var FALLBACK_DEFAULTS = { gender: 'male', preset: 'male40' };
 
   var FALLBACK_PRESETS = {
-    male40:   { label: '40대 남성 예시', gender: 'male',   hgb: 12.4, glucose: 128, ldl: 142, ast: 44, alt: 38, egfr: 72 },
-    female30: { label: '30대 여성 예시', gender: 'female', hgb: 11.4, glucose: 92,  ldl: 118, ast: 26, alt: 22, egfr: 95 },
-    male50:   { label: '50대 남성 예시', gender: 'male',   hgb: 13.6, glucose: 128, ldl: 164, ast: 52, alt: 48, egfr: 54 }
+    male40:   { label: '40대 직장인 검진표', gender: 'male',   hgb: 12.4, glucose: 128, ldl: 142, ast: 44, alt: 38, egfr: 72 },
+    female30: { label: '30대 여성 검진표', gender: 'female',   hgb: 11.4, glucose: 92,  ldl: 118, ast: 26, alt: 22, egfr: 95 },
+    male50:   { label: '50대 남성 검진표', gender: 'male',   hgb: 13.6, glucose: 128, ldl: 164, ast: 52, alt: 48, egfr: 54 },
+    male60:   { label: '60대 부모님 검진표', gender: 'male',   hgb: 11.8, glucose: 142, ldl: 155, ast: 38, alt: 34, egfr: 58 }
   };
 
   var FALLBACK_CRITERIA = {
@@ -442,6 +445,117 @@
     if (el) el.textContent = text;
   }
 
+  /* ---------- 항목별 기준 범위 게이지 ---------- */
+
+  function posPct(v, min, max) {
+    if (!(max > min)) return 0;
+    var r = (v - min) / (max - min) * 100;
+    return Math.max(0, Math.min(100, r));
+  }
+
+  function buildGaugeElement(item, C, gender) {
+    var tracks = [];
+    function addTrack(tag, min, max, zones, pin, leftCap, rightCap) {
+      tracks.push({ tag: tag, min: min, max: max, zones: zones, pin: pin, leftCap: leftCap, rightCap: rightCap });
+    }
+    if (item.id === 'hgb' && isNum(item.value)) {
+      var th = (C.hgb && C.hgb[gender]) || C.hgb.male;
+      addTrack('', 5, 18, [
+        { from: 5, to: th.suspectBelow, cls: 'z-suspect' },
+        { from: th.suspectBelow, to: th.normalMin, cls: 'z-border' },
+        { from: th.normalMin, to: th.normalMax, cls: 'z-ok' },
+        { from: th.normalMax, to: 18, cls: 'z-border' }
+      ], item.value, fmtDec(th.suspectBelow) + ' 미만 의심', fmtDec(th.normalMin) + '~' + fmtDec(th.normalMax) + ' 정상');
+    } else if (item.id === 'glucose' && isNum(item.value)) {
+      var tg = C.glucose;
+      var maxG = Math.max(200, Math.ceil(item.value * 1.1 / 10) * 10);
+      addTrack('', 50, maxG, [
+        { from: 50, to: tg.borderlineMin, cls: 'z-ok' },
+        { from: tg.borderlineMin, to: tg.suspectMin, cls: 'z-border' },
+        { from: tg.suspectMin, to: maxG, cls: 'z-suspect' }
+      ], item.value, fmt1(tg.borderlineMin) + ' 미만 정상', fmt1(tg.suspectMin) + ' 이상 의심');
+    } else if (item.id === 'ldl' && isNum(item.value)) {
+      var tl = C.ldl;
+      var maxL = Math.max(200, Math.ceil(item.value * 1.1 / 10) * 10);
+      addTrack('', 0, maxL, [
+        { from: 0, to: tl.borderlineMin, cls: 'z-ok' },
+        { from: tl.borderlineMin, to: tl.suspectMin, cls: 'z-border' },
+        { from: tl.suspectMin, to: maxL, cls: 'z-suspect' }
+      ], item.value, fmt1(tl.borderlineMin) + ' 미만 정상', fmt1(tl.suspectMin) + ' 이상 의심');
+    } else if (item.id === 'liver') {
+      if (item.ast && isNum(item.ast.value)) {
+        var ta = C.ast;
+        var maxA = Math.max(100, Math.ceil(item.ast.value * 1.1 / 10) * 10);
+        addTrack('AST', 0, maxA, [
+          { from: 0, to: ta.borderlineMin, cls: 'z-ok' },
+          { from: ta.borderlineMin, to: ta.suspectMin, cls: 'z-border' },
+          { from: ta.suspectMin, to: maxA, cls: 'z-suspect' }
+        ], item.ast.value, fmt1(maxNormal(ta)) + ' 이하 정상', fmt1(ta.suspectMin) + ' 이상 의심');
+      }
+      if (item.alt && isNum(item.alt.value)) {
+        var tb = C.alt;
+        var maxB = Math.max(100, Math.ceil(item.alt.value * 1.1 / 10) * 10);
+        addTrack('ALT', 0, maxB, [
+          { from: 0, to: tb.borderlineMin, cls: 'z-ok' },
+          { from: tb.borderlineMin, to: tb.suspectMin, cls: 'z-border' },
+          { from: tb.suspectMin, to: maxB, cls: 'z-suspect' }
+        ], item.alt.value, fmt1(maxNormal(tb)) + ' 이하 정상', fmt1(tb.suspectMin) + ' 이상 의심');
+      }
+    } else if (item.id === 'egfr' && isNum(item.value)) {
+      var te = C.egfr;
+      addTrack('', 0, 120, [
+        { from: 0, to: te.suspectBelow, cls: 'z-suspect' },
+        { from: te.suspectBelow, to: 120, cls: 'z-ok' }
+      ], item.value, fmt1(te.suspectBelow) + ' 미만 의심', fmt1(te.suspectBelow) + ' 이상 정상');
+    }
+    if (!tracks.length) return null;
+
+    var fig = document.createElement('div');
+    fig.className = 'w-gauge';
+    fig.setAttribute('role', 'img');
+    fig.setAttribute('aria-label', item.label + ' 기준 범위 안에서 내 수치 위치');
+    tracks.forEach(function (tr) {
+      var row = document.createElement('div');
+      row.className = 'w-gauge-row';
+      if (tr.tag) {
+        var tag = document.createElement('span');
+        tag.className = 'w-gauge-tag';
+        tag.textContent = tr.tag;
+        row.appendChild(tag);
+      }
+      var bar = document.createElement('div');
+      bar.className = 'w-gauge-bar';
+      tr.zones.forEach(function (z) {
+        var a = posPct(z.from, tr.min, tr.max);
+        var b = posPct(z.to, tr.min, tr.max);
+        if (b <= a) return;
+        var s = document.createElement('span');
+        s.className = 'w-zone ' + z.cls;
+        s.style.left = a.toFixed(2) + '%';
+        s.style.width = (b - a).toFixed(2) + '%';
+        bar.appendChild(s);
+      });
+      var pin = document.createElement('span');
+      pin.className = 'w-pin';
+      pin.style.left = posPct(tr.pin, tr.min, tr.max).toFixed(2) + '%';
+      bar.appendChild(pin);
+      row.appendChild(bar);
+      fig.appendChild(row);
+
+      var caps = document.createElement('div');
+      caps.className = 'w-gauge-caps';
+      if (tr.tag) caps.style.paddingLeft = '42px';
+      var l = document.createElement('span');
+      l.textContent = tr.leftCap;
+      var r = document.createElement('span');
+      r.textContent = tr.rightCap;
+      caps.appendChild(l);
+      caps.appendChild(r);
+      fig.appendChild(caps);
+    });
+    return fig;
+  }
+
   function paint(res, cfg) {
     var counts = res.counts;
     var verdictEl = document.getElementById('hcw-verdict');
@@ -465,6 +579,30 @@
       verdictEl.className = 'w-hero-value is-ok';
       verdictEl.textContent = '모두 정상이에요';
       lineEl.textContent = '넣은 항목이 모두 정상 범위예요. 다음 검진 때 다시 확인하세요.';
+    }
+
+    /* 구성 비율 막대 (정상·경계·의심) */
+    var entered = counts.normal + counts.borderline + counts.suspect;
+    var sumEl = document.getElementById('hcw-sum');
+    var sumLegend = document.getElementById('hcw-sum-legend');
+    if (sumEl) {
+      sumEl.innerHTML = '';
+      if (entered > 0) {
+        [['normal', 'sum-ok'], ['borderline', 'sum-border'], ['suspect', 'sum-suspect']].forEach(function (pair) {
+          if (!counts[pair[0]]) return;
+          var seg = document.createElement('span');
+          seg.className = 'w-sum-seg ' + pair[1];
+          seg.style.width = (counts[pair[0]] / entered * 100).toFixed(2) + '%';
+          sumEl.appendChild(seg);
+        });
+      }
+      sumEl.hidden = entered === 0;
+    }
+    if (sumLegend) {
+      sumLegend.hidden = entered === 0;
+      sumLegend.textContent = entered > 0
+        ? '정상 ' + counts.normal + ' · 경계 ' + counts.borderline + ' · 의심 ' + counts.suspect
+        : '';
     }
 
     /* 항목 카드 — 의심 → 경계 → 정상 순서 */
@@ -501,6 +639,8 @@
         head.appendChild(pill);
 
         card.appendChild(head);
+        var gauge = buildGaugeElement(item, res.criteria, res.input.gender);
+        if (gauge) card.appendChild(gauge);
         if (item.status !== 'normal') {
           var line = document.createElement('p');
           line.className = 'w-item-line';
@@ -512,26 +652,28 @@
       wrap.hidden = ids.length === 0;
     }
 
-    /* 오늘 할 일 1가지 */
+    /* 그래서 지금 뭐 하면 되나요? */
     var msgEl = document.getElementById('hcw-msg');
+    var nowEl = document.getElementById('hcw-now');
     if (msgEl) {
-      var cls = 'w-msg tip';
+      var cls = 'tip';
       var txt;
       if (counts.none === ITEM_ORDER.length) {
-        txt = '오늘 할 일: 검진표에서 혈색소·공복혈당·LDL 숫자를 찾아 넣어 보세요.';
+        txt = '검진표에서 혈색소·공복혈당·LDL 숫자를 찾아 넣어 보세요.';
       } else if (counts.suspect > 0) {
-        cls = 'w-msg warn';
+        cls = 'warn';
         var sp = res.items[res.priorityId];
-        txt = '오늘 할 일: ' + (ACTION[sp.id] && ACTION[sp.id].suspect ? ACTION[sp.id].suspect : '병원 진료를 받아보세요.');
+        txt = (ACTION[sp.id] && ACTION[sp.id].suspect ? ACTION[sp.id].suspect : '병원 진료를 받아보세요.');
       } else if (counts.borderline > 0) {
         var bp = res.items[res.priorityId];
-        txt = '오늘 할 일: ' + (ACTION[bp.id] && ACTION[bp.id].borderline ? ACTION[bp.id].borderline : '다음 검진 때 다시 확인하세요.');
+        txt = (ACTION[bp.id] && ACTION[bp.id].borderline ? ACTION[bp.id].borderline : '다음 검진 때 다시 확인하세요.');
       } else {
-        cls = 'w-msg ok';
-        txt = '오늘 할 일: 특별히 할 일은 없어요. 내년 검진 때 다시 확인하세요.';
+        cls = 'ok';
+        txt = '특별히 할 일은 없어요. 내년 검진 때 다시 확인하세요.';
       }
-      msgEl.className = cls;
+      msgEl.className = 'w-msg ' + cls;
       msgEl.textContent = txt;
+      if (nowEl) nowEl.className = 'w-now ' + cls;
     }
 
     renderLinks(res, cfg);
@@ -596,7 +738,96 @@
 
   /* ---------- DOM 초기화 ---------- */
 
-  var state = { cfg: null, lastResult: null, bound: false, gender: 'male', activePreset: 'male40' };
+  var state = { cfg: null, lastResult: null, bound: false, gender: 'male', activePreset: 'male40', hydrated: false };
+
+  /* ---------- 저장/복원 (이 기기 브라우저에만) ---------- */
+  function persist() {
+    if (!state.hydrated) return;
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        gender: state.gender,
+        preset: state.activePreset,
+        hgb: inputVal('hcw-hgb'),
+        glucose: inputVal('hcw-glucose'),
+        ldl: inputVal('hcw-ldl'),
+        ast: inputVal('hcw-ast'),
+        alt: inputVal('hcw-alt'),
+        egfr: inputVal('hcw-egfr')
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { saved = null; }
+    if (!saved || typeof saved !== 'object') return false;
+    state.gender = saved.gender === 'female' ? 'female' : 'male';
+    state.activePreset = (saved.preset && state.cfg.presets[saved.preset]) ? saved.preset : null;
+    var ids = ['hgb', 'glucose', 'ldl', 'ast', 'alt', 'egfr'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById('hcw-' + ids[i]);
+      if (!el) continue;
+      var v = saved[ids[i]];
+      if (v === null || v === undefined) { el.value = ''; continue; }
+      var s = String(v).trim();
+      el.value = (s === '' || !isFinite(Number(s))) ? '' : s;
+    }
+    renderDom();
+    return true;
+  }
+
+  /* ---------- 가족 공유용 3줄 요약 ---------- */
+  function summaryText(res) {
+    if (!res) return '';
+    var counts = res.counts;
+    var parts = [];
+    ['suspect', 'borderline'].forEach(function (st) {
+      for (var i = 0; i < ITEM_ORDER.length; i++) {
+        var it = res.items[ITEM_ORDER[i]];
+        if (it.status === st) parts.push(it.label + ' ' + it.valueText + ' ' + STATUS_LABEL[st]);
+      }
+    });
+    var line2;
+    if (counts.none === ITEM_ORDER.length) line2 = '아직 숫자를 넣지 않았어요';
+    else if (counts.suspect > 0) line2 = '병원에서 확인할 항목 ' + counts.suspect + '개' + (parts.length ? ' — ' + parts.slice(0, 3).join(', ') : '');
+    else if (counts.borderline > 0) line2 = '다시 봐야 할 항목 ' + counts.borderline + '개' + (parts.length ? ' — ' + parts.slice(0, 3).join(', ') : '');
+    else line2 = '넣은 항목 모두 정상 범위예요';
+    return ['국가건강검진 수치 간이 판독 결과', line2, '(국가건강검진 기준 · 내과 건강노트)'].join('\n');
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  var copyTimer = null;
+  function copySummary() {
+    var text = summaryText(state.lastResult);
+    var fb = document.getElementById('hcw-copy-feedback');
+    if (!fb) return;
+    var done = function (ok) {
+      fb.textContent = ok
+        ? '복사됐어요! 카카오톡·문자에 붙여넣어 가족에게 보내세요.'
+        : '복사가 안 됐어요. 결과를 길게 눌러 직접 복사해 주세요.';
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { fb.textContent = ''; }, 3500);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
 
   function inputVal(id) {
     var el = document.getElementById(id);
@@ -629,6 +860,7 @@
     syncChips();
     paint(res, state.cfg);
     renderCta(state.cfg);
+    persist();
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(postHeight);
     else postHeight();
     return res;
@@ -692,6 +924,50 @@
       pchips[p].addEventListener('click', function () { applyPreset(this.getAttribute('data-preset')); });
     }
 
+    /* 수치 한 칸씩 늘리고 줄이는 스텝 버튼 */
+    var steps = document.querySelectorAll('[data-step]');
+    for (var s = 0; s < steps.length; s++) {
+      steps[s].addEventListener('click', function () {
+        var id = this.getAttribute('data-step');
+        var dir = Number(this.getAttribute('data-dir')) < 0 ? -1 : 1;
+        var key = id.replace('hcw-', '');
+        var inc = STEP_INC[key] || 1;
+        var el = document.getElementById(id);
+        if (!el) return;
+        var cur = Number(el.value);
+        if (el.value === '' || !isFinite(cur)) cur = 0;
+        var next = cur + dir * inc;
+        if (next < 0) next = 0;
+        var max = Number(el.getAttribute('max'));
+        if (isFinite(max) && max > 0 && next > max) next = max;
+        next = Math.round(next * 10) / 10;
+        el.value = String(next);
+        markManual();
+        renderDom();
+      });
+    }
+
+    /* 새로 입력: 수치를 비우고 저장된 값도 지움 */
+    var resetBtn = document.getElementById('hcw-reset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        var ids = ['hcw-hgb', 'hcw-glucose', 'hcw-ldl', 'hcw-ast', 'hcw-alt', 'hcw-egfr'];
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (el) el.value = '';
+        }
+        state.gender = 'male';
+        state.activePreset = null;
+        try { localStorage.removeItem(STORE_KEY); } catch (err) { /* ignore */ }
+        var fb = document.getElementById('hcw-copy-feedback');
+        if (fb) fb.textContent = '';
+        renderDom();
+      });
+    }
+
+    var copyBtn = document.getElementById('hcw-copy');
+    if (copyBtn) copyBtn.addEventListener('click', copySummary);
+
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', postHeight);
       window.addEventListener('load', postHeight);
@@ -709,7 +985,8 @@
     state.cfg = getConfig();
     if (!document.getElementById('hcw-root')) return null;
     bind();
-    applyDefaults();
+    if (!restore()) applyDefaults();
+    state.hydrated = true;
     return state.lastResult;
   }
 

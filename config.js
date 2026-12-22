@@ -18,9 +18,10 @@ window.HEALTH_CHECKUP_CONFIG = {
 
   /* 예시 프리셋 — 버튼 한 번으로 성별 + 5대 수치를 채웁니다 */
   presets: {
-    male40:   { label: "40대 남성 예시", gender: "male",   hgb: 12.4, glucose: 128, ldl: 142, ast: 44, alt: 38, egfr: 72 },
-    female30: { label: "30대 여성 예시", gender: "female", hgb: 11.4, glucose: 92,  ldl: 118, ast: 26, alt: 22, egfr: 95 },
-    male50:   { label: "50대 남성 예시", gender: "male",   hgb: 13.6, glucose: 128, ldl: 164, ast: 52, alt: 48, egfr: 54 }
+    male40:   { label: "40대 직장인 검진표", gender: "male",   hgb: 12.4, glucose: 128, ldl: 142, ast: 44, alt: 38, egfr: 72 },
+    female30: { label: "30대 여성 검진표", gender: "female",   hgb: 11.4, glucose: 92,  ldl: 118, ast: 26, alt: 22, egfr: 95 },
+    male50:   { label: "50대 남성 검진표", gender: "male",   hgb: 13.6, glucose: 128, ldl: 164, ast: 52, alt: 48, egfr: 54 },
+    male60:   { label: "60대 부모님 검진표", gender: "male",   hgb: 11.8, glucose: 142, ldl: 155, ast: 38, alt: 34, egfr: 58 }
   },
 
   /* 판정 기준

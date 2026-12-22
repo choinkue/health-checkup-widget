@@ -7,90 +7,168 @@
 <meta name="description" content="검진표에 적힌 혈색소·공복혈당·LDL 숫자만 넣으면 정상인지, 다시 봐야 하는지 쉬운 말로 알려주는 국가건강검진 수치 판독기.">
 <style>
   :root{
-    --navy:#0f2942; --ink:#16233a; --muted:#4b5563; --line:#cfd9e6;
-    --soft:#f2f6fb; --accent:#0b6b57; --accent-bg:#e8f7f1; --gold:#b45309; --gold-bg:#fff7e6;
-    --red:#b42318; --red-bg:#fef2f2;
+    --ink:#14322d; --muted:#4b6460; --line:#cfe4de; --line-soft:#e2f0ec;
+    --card:#ffffff; --soft:#f1faf6; --sky-soft:#e6f2fb;
+    --brand:#0b7a63; --brand-dark:#075a49; --brand-soft:#e2f6ef;
+    --sky:#1a75b8; --gold:#9a5b05; --gold-bg:#fff4df; --gold-line:#f0c987;
+    --red:#a5321c; --red-bg:#fdeeea; --red-line:#f1b5a6;
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
-  html,body{margin:0;padding:0;background:#fff}
-  body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
-  .w{max-width:680px;margin:0 auto;padding:14px 12px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
-  .w-title{margin:0;font-size:24px;line-height:1.28;font-weight:800;color:var(--navy);letter-spacing:-.02em}
-  .w-sub{margin:6px 0 0;font-size:17px;color:var(--muted);line-height:1.45}
-  .w-q{margin:16px 0 7px;font-size:18px;font-weight:800;color:var(--navy);line-height:1.3}
-  .w-q b{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:6px;border-radius:999px;background:var(--navy);color:#fff;font-size:15px;text-align:center;vertical-align:2px}
-  .w-field{display:flex;align-items:center;gap:8px;min-height:58px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--soft)}
-  .w-field:focus-within{border-color:var(--accent);background:#fff}
-  .w-field input{flex:1 1 auto;min-width:0;width:100%;height:52px;border:0;background:transparent;outline:none;font-family:inherit;font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+  html,body{margin:0;padding:0;background:transparent}
+  body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+  #app{padding:8px 6px 10px}
+  .w{max-width:680px;margin:0 auto;padding:20px 16px 18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#ffffff 0%,#f6fcfa 100%);overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 4px 18px rgba(11,122,99,.07)}
+  .w-eyebrow{display:inline-block;margin:0 0 6px;padding:3px 11px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);font-size:14px;font-weight:800}
+  .w-title{margin:0;font-size:23px;line-height:1.3;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+  .w-sub{margin:6px 0 0;font-size:17px;color:var(--muted);line-height:1.5}
+  .w-sub b{color:var(--brand-dark)}
+
+  /* 생활 예시 칩 */
+  .w-quick{margin:14px 0 4px;padding:13px 13px 12px;border:1px solid #bfe6d9;border-radius:18px;background:linear-gradient(135deg,#e9f9f2 0%,#e8f4fc 100%)}
+  .w-quick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .w-quick-title{margin:0;font-size:15px;font-weight:800;color:var(--brand-dark)}
+  .w-ghost{flex:0 0 auto;min-height:44px;padding:0 13px;border:1.5px solid #a9d8ca;border-radius:999px;background:#fff;color:var(--brand-dark);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .w-quick-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .w-quick-chips button{flex:1 1 calc(50% - 8px);min-height:48px;padding:6px 10px;border:1.5px solid #9fd4c4;border-radius:14px;background:#fff;color:var(--brand-dark);font-family:inherit;font-size:15px;font-weight:800;line-height:1.3;cursor:pointer}
+  .w-quick-chips button.is-on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  .w-q{margin:18px 0 7px;font-size:18px;font-weight:800;color:var(--ink);line-height:1.3}
+  .w-q b{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:6px;border-radius:999px;background:var(--brand);color:#fff;font-size:15px;text-align:center;vertical-align:2px}
+  .w-field{display:flex;align-items:center;gap:6px;min-height:60px;padding:4px 6px 4px 8px;border:2px solid var(--line);border-radius:14px;background:#fff}
+  .w-field:focus-within{border-color:var(--brand)}
+  .w-field input{flex:1 1 auto;min-width:0;width:100%;height:50px;border:0;background:transparent;outline:none;font-family:inherit;font-size:26px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;text-align:center}
+  .w-field input::placeholder{color:#8a979d;font-weight:500;font-size:18px}
   .w-field input::-webkit-outer-spin-button,.w-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .w-field input[type="number"]{-moz-appearance:textfield;appearance:textfield}
-  .w-unit{flex:0 0 auto;font-size:17px;font-weight:700;color:var(--muted)}
+  .w-step{flex:0 0 auto;width:46px;height:46px;border:1.5px solid #a9d8ca;border-radius:12px;background:var(--brand-soft);color:var(--brand-dark);font-family:inherit;font-size:24px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+  .w-step:hover{border-color:var(--brand)}
+  .w-unit{flex:0 0 auto;padding-right:4px;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap}
   .w-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-  .w-chip{flex:1 1 0;min-width:84px;min-height:50px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;line-height:1.25}
-  .w-chip:hover{border-color:var(--navy)}
-  .w-chip.is-on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .w-chip{flex:1 1 0;min-width:84px;min-height:48px;padding:6px 8px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;line-height:1.25}
+  .w-chip:hover{border-color:var(--brand)}
+  .w-chip.is-on{background:var(--brand);border-color:var(--brand);color:#fff}
   .w-seg{display:flex;gap:8px}
-  .w-seg .w-chip{min-height:54px}
-  .w-hero{margin-top:16px;padding:16px 16px 15px;border-radius:16px;background:var(--navy);color:#fff}
-  .w-hero-label{margin:0;font-size:17px;font-weight:700;color:rgba(255,255,255,.85)}
+  .w-seg .w-chip{min-height:52px}
+
+  .w-hero{margin-top:18px;padding:16px 16px 15px;border-radius:18px;background:linear-gradient(135deg,#0a6b57 0%,#0b7780 60%,#1565a0 100%);color:#fff;box-shadow:0 6px 18px rgba(11,122,99,.22)}
+  .w-hero-label{margin:0;font-size:16px;font-weight:700;color:rgba(255,255,255,.88)}
   .w-hero-value{margin:2px 0 0;font-size:clamp(28px,7.5vw,38px);line-height:1.18;font-weight:800;letter-spacing:-.02em;color:#fff;word-break:keep-all}
-  .w-hero-value.is-ok{color:#7de3c4}
-  .w-hero-line{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:18px;font-weight:700;line-height:1.45;color:#fff}
-  .w-items{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-  .w-item{padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
-  .w-item.is-suspect{border:2px solid var(--red);background:var(--red-bg)}
-  .w-item.is-borderline{border:2px solid var(--gold);background:var(--gold-bg)}
+  .w-hero-value.is-ok{color:#9bf0d4}
+  .w-hero-line{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.25);font-size:17px;font-weight:700;line-height:1.5;color:#fff}
+  .w-sum{display:flex;gap:3px;height:12px;margin-top:12px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.2)}
+  .w-sum-seg{display:block;height:100%;border-radius:2px}
+  .w-sum-seg.sum-ok{background:#7de3c4}
+  .w-sum-seg.sum-border{background:#ffd38a}
+  .w-sum-seg.sum-suspect{background:#ff9b8a}
+  .w-sum-legend{margin:6px 0 0;font-size:14px;font-weight:700;color:rgba(255,255,255,.92)}
+
+  .w-items{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .w-item{padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+  .w-item.is-suspect{border:2px solid var(--red-line);background:linear-gradient(180deg,#fff 0%,#fdf3f0 100%)}
+  .w-item.is-borderline{border:2px solid var(--gold-line);background:linear-gradient(180deg,#fff 0%,#fff8ea 100%)}
   .w-item-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-  .w-item-name{font-size:18px;font-weight:800;color:var(--navy)}
-  .w-item-val{font-size:18px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
-  .w-pill{margin-left:auto;flex:0 0 auto;padding:2px 10px;border-radius:999px;font-size:15px;font-weight:800;color:#fff}
-  .w-pill.normal{background:var(--accent)}
-  .w-pill.borderline{background:var(--gold)}
+  .w-item-name{font-size:18px;font-weight:800;color:var(--ink)}
+  .w-item-val{font-size:17px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  .w-pill{margin-left:auto;flex:0 0 auto;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:800;color:#fff}
+  .w-pill.normal{background:var(--brand)}
+  .w-pill.borderline{background:#9a5b05}
   .w-pill.suspect{background:var(--red)}
-  .w-item-line{margin:5px 0 0;font-size:17px;line-height:1.45;color:#1f2937;font-weight:600}
-  .w-msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:17px;font-weight:700;line-height:1.45}
-  .w-msg.ok{background:var(--accent-bg);color:#0a5a49}
-  .w-msg.warn{background:var(--red-bg);color:var(--red)}
-  .w-msg.tip{background:var(--gold-bg);color:#8a4b06}
-  .w-more{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);overflow:hidden}
-  .w-more summary{display:flex;align-items:center;min-height:54px;padding:0 14px;font-size:17px;font-weight:800;color:var(--navy);cursor:pointer;list-style:none}
+  .w-item-line{margin:6px 0 0;font-size:16px;line-height:1.5;color:#334155;font-weight:600}
+
+  /* 항목별 기준 범위 게이지 */
+  .w-gauge{margin-top:10px}
+  .w-gauge-row{display:flex;align-items:center;gap:8px}
+  .w-gauge-row + .w-gauge-row{margin-top:6px}
+  .w-gauge-tag{flex:0 0 34px;font-size:13px;font-weight:800;color:var(--muted)}
+  .w-gauge-bar{position:relative;flex:1 1 auto;height:12px;border-radius:999px;background:#e3efeb;overflow:visible}
+  .w-zone{position:absolute;top:0;bottom:0}
+  .w-zone.z-ok{background:#a9e3cf}
+  .w-zone.z-border{background:#f5cf8c}
+  .w-zone.z-suspect{background:#f0a898}
+  .w-zone:first-child{border-radius:999px 0 0 999px}
+  .w-zone:last-of-type{border-radius:0 999px 999px 0}
+  .w-pin{position:absolute;top:50%;width:16px;height:16px;margin-left:-8px;transform:translateY(-50%);border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--ink)}
+  .w-gauge-caps{display:flex;justify-content:space-between;gap:6px;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--muted);line-height:1.35}
+  .w-gauge-caps span:last-child{text-align:right}
+
+  .w-now{margin-top:14px;padding:14px 14px 13px;border-radius:16px;background:var(--sky-soft);border:1px solid #b8d9f0}
+  .w-now-title{margin:0 0 4px;font-size:15px;font-weight:800;color:#145a8e}
+  .w-msg{margin:0;font-size:17px;font-weight:700;line-height:1.5;color:#123a52}
+  .w-msg.ok{color:#0a5a49}
+  .w-msg.warn{color:var(--red)}
+  .w-msg.tip{color:#7a4a06}
+  .w-now.ok{background:var(--brand-soft);border-color:#a9d8c4}
+  .w-now.ok .w-now-title{color:var(--brand-dark)}
+  .w-now.warn{background:var(--red-bg);border-color:var(--red-line)}
+  .w-now.warn .w-now-title{color:var(--red)}
+  .w-now.tip{background:var(--gold-bg);border-color:var(--gold-line)}
+  .w-now.tip .w-now-title{color:var(--gold)}
+
+  .w-share-btn{display:block;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
+  .w-share-btn:hover{background:var(--brand-dark)}
+  .w-share-feedback{margin:8px 0 0;min-height:0;font-size:15px;font-weight:800;color:var(--brand-dark);text-align:center}
+
+  .w-more{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
+  .w-more summary{display:flex;align-items:center;min-height:54px;padding:0 14px;font-size:16px;font-weight:800;color:var(--brand-dark);cursor:pointer;list-style:none}
   .w-more summary::-webkit-details-marker{display:none}
   .w-more summary::after{content:"＋";margin-left:auto;font-size:20px;font-weight:800;color:var(--muted)}
   .w-more[open] summary::after{content:"－"}
   .w-more-body{padding:2px 14px 14px;background:#fff;border-top:1px solid var(--line)}
   .w-more-body p{margin:9px 0 0;font-size:16px;line-height:1.6;color:#374151}
-  .w-more-body b{color:var(--navy)}
+  .w-more-body b{color:var(--ink)}
   .w-more-body .w-q{margin-top:12px;font-size:17px}
-  .w-cta{display:block;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none}
-  .w-cta-label{margin:0;font-size:15px;font-weight:700;color:#7de3c4}
+  .w-cta{display:block;margin-top:14px;padding:13px 15px;border-radius:16px;background:var(--brand-dark);color:#fff;text-decoration:none}
+  .w-cta-label{margin:0;font-size:14px;font-weight:700;color:#8ee6cb}
   .w-cta-title{margin:2px 0 0;font-size:18px;font-weight:800;line-height:1.35}
-  .w-cta-more{margin:4px 0 0;font-size:15px;color:#cbd5e1;line-height:1.4}
-  .w-links-title{margin:14px 0 0;font-size:17px;font-weight:800;color:var(--navy)}
+  .w-cta-more{margin:4px 0 0;font-size:14px;color:#cbd5e1;line-height:1.4}
+  .w-links-title{margin:16px 0 0;font-size:16px;font-weight:800;color:var(--brand-dark)}
   .w-links{margin:8px 0 0;padding:0;list-style:none}
   .w-links li+li{margin-top:6px}
-  .w-links a{display:flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-size:17px;font-weight:700;text-decoration:none;line-height:1.35}
-  .w-links a::after{content:"›";margin-left:auto;margin-left:auto;color:var(--accent);font-size:20px}
-  .w-foot{margin:10px 2px 0;font-size:15px;line-height:1.55;color:#6b7280}
+  .w-links a{display:flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:700;text-decoration:none;line-height:1.4}
+  .w-links a::after{content:"›";margin-left:auto;color:var(--brand);font-size:20px}
+
+  .w-related{margin-top:18px;padding-top:4px}
+  .w-related h2{margin:0 0 9px;font-size:16px;font-weight:800;color:var(--brand-dark)}
+  .w-related a{display:flex;align-items:center;gap:12px;min-height:62px;padding:9px 12px;margin-top:8px;border:1px solid var(--line);border-radius:16px;background:#f8fcfa;color:var(--ink);text-decoration:none}
+  .w-related a:hover{border-color:var(--brand);background:var(--brand-soft)}
+  .w-related .ico{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--brand-soft);font-size:19px}
+  .w-related .txt{display:flex;flex-direction:column;min-width:0}
+  .w-related .txt b{font-size:16px;color:var(--brand-dark);line-height:1.35}
+  .w-related .txt small{font-size:14px;color:var(--muted);line-height:1.4}
+  .w-related a::after{content:"›";margin-left:auto;color:var(--brand);font-size:22px;font-weight:800}
+
+  .w-foot{margin:14px 2px 0;font-size:14px;line-height:1.6;color:#64748b}
   @media (max-width:359px){
-    .w-title{font-size:22px}
+    .w{padding:16px 12px 14px}
+    .w-title{font-size:21px}
     .w-field input{font-size:22px}
+    .w-step{width:42px;height:42px}
+    .w-quick-chips button{flex-basis:100%}
   }
 </style>
 </head>
 <body>
+<div id="app">
 <main class="w" id="hcw-root">
   <header>
+    <p class="w-eyebrow">내과 건강노트 · 건강검진</p>
     <h1 class="w-title">건강검진 숫자, 쉽게 풀어드려요</h1>
-    <p class="w-sub">검진표에 적힌 숫자를 넣으면 정상인지, 다시 봐야 하는지 바로 알려드려요.</p>
+    <p class="w-sub">검진표에 적힌 <b>혈색소·공복혈당·LDL</b> 숫자만 넣으면 정상인지, 다시 봐야 하는지 바로 알려드려요.</p>
   </header>
 
-  <p class="w-q" id="hcw-q-preset"><b>예</b>예시로 먼저 볼까요?</p>
-  <div class="w-chips" role="group" aria-label="예시 채우기">
-    <button type="button" class="w-chip is-on" data-preset="male40">40대 남성</button>
-    <button type="button" class="w-chip" data-preset="male50">50대 남성</button>
-    <button type="button" class="w-chip" data-preset="female30">30대 여성</button>
-  </div>
+  <section class="w-quick" aria-label="생활 예시로 바로 보기">
+    <div class="w-quick-head">
+      <p class="w-quick-title">내 상황과 비슷한 걸 눌러 보세요</p>
+      <button type="button" class="w-ghost" id="hcw-reset">새로 입력</button>
+    </div>
+    <div class="w-quick-chips" role="group" aria-label="예시 채우기">
+      <button type="button" class="is-on" data-preset="male40">40대 직장인 검진표</button>
+      <button type="button" data-preset="male50">50대 남성 검진표</button>
+      <button type="button" data-preset="female30">30대 여성 검진표</button>
+      <button type="button" data-preset="male60">60대 부모님 검진표</button>
+    </div>
+  </section>
 
   <p class="w-q" id="hcw-q-gender"><b>1</b>성별</p>
   <div class="w-seg" role="group" aria-labelledby="hcw-q-gender">
@@ -100,20 +178,26 @@
 
   <p class="w-q" id="hcw-q-hgb"><b>2</b>혈색소 (빈혈 수치)</p>
   <div class="w-field">
+    <button type="button" class="w-step" data-step="hcw-hgb" data-dir="-1" aria-label="혈색소 줄이기">−</button>
     <input id="hcw-hgb" type="number" inputmode="decimal" min="0" max="30" step="0.1" value="12.4" aria-labelledby="hcw-q-hgb" aria-describedby="hcw-hgb-unit">
     <span class="w-unit" id="hcw-hgb-unit">g/dL</span>
+    <button type="button" class="w-step" data-step="hcw-hgb" data-dir="1" aria-label="혈색소 늘리기">+</button>
   </div>
 
   <p class="w-q" id="hcw-q-glucose"><b>3</b>공복혈당</p>
   <div class="w-field">
+    <button type="button" class="w-step" data-step="hcw-glucose" data-dir="-1" aria-label="공복혈당 줄이기">−</button>
     <input id="hcw-glucose" type="number" inputmode="numeric" min="0" max="1000" step="1" value="128" aria-labelledby="hcw-q-glucose" aria-describedby="hcw-glucose-unit">
     <span class="w-unit" id="hcw-glucose-unit">mg/dL</span>
+    <button type="button" class="w-step" data-step="hcw-glucose" data-dir="1" aria-label="공복혈당 늘리기">+</button>
   </div>
 
   <p class="w-q" id="hcw-q-ldl"><b>4</b>LDL 콜레스테롤 (나쁜 콜레스테롤)</p>
   <div class="w-field">
+    <button type="button" class="w-step" data-step="hcw-ldl" data-dir="-1" aria-label="LDL 줄이기">−</button>
     <input id="hcw-ldl" type="number" inputmode="numeric" min="0" max="1000" step="1" value="142" aria-labelledby="hcw-q-ldl" aria-describedby="hcw-ldl-unit">
     <span class="w-unit" id="hcw-ldl-unit">mg/dL</span>
+    <button type="button" class="w-step" data-step="hcw-ldl" data-dir="1" aria-label="LDL 늘리기">+</button>
   </div>
 
   <details class="w-more" id="hcw-more-inputs">
@@ -121,18 +205,24 @@
     <div class="w-more-body">
       <p class="w-q" id="hcw-q-ast"><b>5</b>간수치 AST</p>
       <div class="w-field">
+        <button type="button" class="w-step" data-step="hcw-ast" data-dir="-1" aria-label="AST 줄이기">−</button>
         <input id="hcw-ast" type="number" inputmode="numeric" min="0" max="10000" step="1" value="44" aria-labelledby="hcw-q-ast" aria-describedby="hcw-ast-unit">
         <span class="w-unit" id="hcw-ast-unit">U/L</span>
+        <button type="button" class="w-step" data-step="hcw-ast" data-dir="1" aria-label="AST 늘리기">+</button>
       </div>
       <p class="w-q" id="hcw-q-alt"><b>6</b>간수치 ALT</p>
       <div class="w-field">
+        <button type="button" class="w-step" data-step="hcw-alt" data-dir="-1" aria-label="ALT 줄이기">−</button>
         <input id="hcw-alt" type="number" inputmode="numeric" min="0" max="10000" step="1" value="38" aria-labelledby="hcw-q-alt" aria-describedby="hcw-alt-unit">
         <span class="w-unit" id="hcw-alt-unit">U/L</span>
+        <button type="button" class="w-step" data-step="hcw-alt" data-dir="1" aria-label="ALT 늘리기">+</button>
       </div>
       <p class="w-q" id="hcw-q-egfr"><b>7</b>사구체여과율 (콩팥 기능)</p>
       <div class="w-field">
+        <button type="button" class="w-step" data-step="hcw-egfr" data-dir="-1" aria-label="사구체여과율 줄이기">−</button>
         <input id="hcw-egfr" type="number" inputmode="numeric" min="0" max="200" step="1" value="72" aria-labelledby="hcw-q-egfr" aria-describedby="hcw-egfr-unit">
         <span class="w-unit" id="hcw-egfr-unit">mL/min</span>
+        <button type="button" class="w-step" data-step="hcw-egfr" data-dir="1" aria-label="사구체여과율 늘리기">+</button>
       </div>
       <p>비워 두면 이 항목은 판정하지 않아요.</p>
     </div>
@@ -142,11 +232,19 @@
     <p class="w-hero-label">내 검진 결과</p>
     <p class="w-hero-value" id="hcw-verdict">-</p>
     <p class="w-hero-line" id="hcw-line">-</p>
+    <div class="w-sum" id="hcw-sum" aria-hidden="true" hidden></div>
+    <p class="w-sum-legend" id="hcw-sum-legend" hidden></p>
   </section>
 
   <section class="w-items" id="hcw-items" aria-live="polite" aria-label="항목별 결과"></section>
 
-  <p class="w-msg tip" id="hcw-msg">-</p>
+  <div class="w-now tip" id="hcw-now">
+    <p class="w-now-title">그래서 지금 뭐 하면 되나요?</p>
+    <p class="w-msg tip" id="hcw-msg">-</p>
+  </div>
+
+  <button type="button" class="w-share-btn" id="hcw-copy">📋 가족에게 보내기 (결과 복사)</button>
+  <p class="w-share-feedback" id="hcw-copy-feedback" role="status" aria-live="polite"></p>
 
   <details class="w-more">
     <summary>계산 기준과 주의사항</summary>
@@ -170,8 +268,21 @@
   <p class="w-links-title" id="hcw-links-title">이 수치와 관련된 글</p>
   <ul class="w-links" id="hcw-links" aria-label="관련 글"></ul>
 
-  <p class="w-foot">국가건강검진 일반 기준 참고용이며 최종 진단은 의사 상담이 필요합니다.</p>
+  <section class="w-related" aria-label="함께 쓰면 좋은 건강 위젯">
+    <h2>이어서 써 보세요</h2>
+    <a href="https://choinkue.github.io/hira-price-widget/widget.html" target="_blank" rel="noopener noreferrer">
+      <span class="ico">💉</span>
+      <span class="txt"><b>내과 비급여 시세 조회</b><small>내시경·초음파·예방접종 평균 가격</small></span>
+    </a>
+    <a href="https://choinkue.github.io/medical-cost-widget/widget.html" target="_blank" rel="noopener noreferrer">
+      <span class="ico">💊</span>
+      <span class="txt"><b>병원비 실손보험 환급 계산기</b><small>실손보험 타고 실제로 얼마 내는지</small></span>
+    </a>
+  </section>
+
+  <p class="w-foot">국가건강검진 일반 기준 참고용이며 최종 진단은 의사 상담이 필요합니다. 입력한 값은 이 기기 브라우저에만 저장돼요.</p>
 </main>
+</div>
 <script src="config.js"></script>
 <script src="widget.js"></script>
 </body>
